@@ -48,7 +48,7 @@ use App\Listeners\SlackQuoteCreateListener;
 use App\Listeners\TwilioAccountCreateListener;
 use App\Listeners\TwilioCaseCreateListener;
 use App\Listeners\TwilioLeadCreateListener;
-use App\Listeners\TwilioMettingCreateListener;
+use App\Listeners\TwilioMeetingCreateListener;
 use App\Listeners\TwilioOpportunityCreateListener;
 use App\Listeners\TwilioQuoteCreateListener;
 use App\Listeners\WebhookAssignLeadListener;
@@ -117,7 +117,7 @@ class EventServiceProvider extends ServiceProvider
         ],
         MeetingInvitation::class => [
             SendMeetingInvitationEmail::class,
-            TwilioMettingCreateListener::class,
+            TwilioMeetingCreateListener::class,
             SlackMeetingCreateListener::class,
             WebhookMeetingInvitationListener::class,
         ],

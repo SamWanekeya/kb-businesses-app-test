@@ -81,7 +81,7 @@ class EmailSettingController extends Controller
         updateSetting('email_from_address', $validated['fromAddress']);
         updateSetting('email_from_name', $validated['fromName']);
 
-        return redirect()->back()->with('success', __('Email settings updated successfully'));
+        return redirect()->back()->with('success', __('Email settings updated successfully.'));
     }
 
     /**
