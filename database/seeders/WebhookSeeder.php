@@ -67,6 +67,6 @@ class WebhookSeeder extends Seeder
             Webhook::create($webhookData);
         }
 
-        $this->command->info('Webhooks seeded successfully!');
+        $this->command->info('Webhooks seeded successfully.');
     }
 }

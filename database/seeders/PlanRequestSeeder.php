@@ -84,6 +84,6 @@ class PlanRequestSeeder extends Seeder
             }
         }
 
-        $this->command->info('Plan requests created successfully!');
+        $this->command->info('Plan requests created successfully.');
     }
 }

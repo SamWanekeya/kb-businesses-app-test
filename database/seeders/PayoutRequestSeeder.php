@@ -43,6 +43,6 @@ class PayoutRequestSeeder extends Seeder
             }
         }
 
-        $this->command->info('Payout requests seeded successfully!');
+        $this->command->info('Payout requests seeded successfully.');
     }
 }

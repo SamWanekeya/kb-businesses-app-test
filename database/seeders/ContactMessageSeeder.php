@@ -35,6 +35,6 @@ class ContactMessageSeeder extends Seeder
             ]);
         }
 
-        $this->command->info('10 contact messages created successfully!');
+        $this->command->info('10 contact messages created successfully.');
     }
 }

@@ -273,7 +273,7 @@ class ReferralController extends Controller
         $settings = ReferralSetting::current();
         $settings->update($request->all());
 
-        return back()->with('success', __('Referral settings updated successfully'));
+        return back()->with('success', __('Referral settings updated successfully.'));
     }
 
     public function createPayoutRequest(Request $request)
@@ -305,7 +305,7 @@ class ReferralController extends Controller
             'status' => 'pending',
         ]);
 
-        return back()->with('success', __('Payout request submitted successfully'));
+        return back()->with('success', __('Payout request submitted successfully.'));
     }
 
     public function approvePayoutRequest(PayoutRequest $payoutRequest)

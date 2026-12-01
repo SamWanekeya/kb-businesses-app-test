@@ -28,16 +28,16 @@ interface PlanDetails {
     paymentMethods?: PaymentSettings;
 }
 
-interface Coupon {
+interface Discount {
     code: string;
     type: 'percentage' | 'fixed';
     value: number;
 }
 
-interface CouponValidationResponse {
+interface DiscountValidationResponse {
     valid: boolean;
     message?: string;
-    coupon?: Coupon;
+    discount?: Discount;
 }
 
 interface PaymentProcessorProps {
@@ -50,19 +50,19 @@ interface PaymentProcessorProps {
 
 interface CommonPaymentProps {
     planId: number;
-    couponCode: string;
+    discountCode: string;
     billingCycle: 'monthly' | 'yearly';
     onSuccess: () => void;
     onCancel: () => void;
 }
 
 /**
- * Handles subscription payment selection, coupon validation, pricing, and
+ * Handles subscription payment selection, discount validation, pricing, and
  * rendering of the configured payment provider.
  *
  * Responsibilities:
  * - Display the selected subscription and calculated price.
- * - Validate and apply subscription coupons.
+ * - Validate and apply subscription discounts.
  * - Allow the customer to select an enabled payment method.
  * - Render the payment form associated with the selected provider.
  * - Coordinate payment cancellation and completion with the parent modal.
@@ -72,17 +72,17 @@ export default function PaymentProcessor({ plan, billingCycle, paymentMethods, o
     const { csrfToken } = usePage().props;
 
     const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('');
-    const [couponCode, setCouponCode] = useState('');
-    const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
-    const [couponLoading, setCouponLoading] = useState(false);
+    const [discountCode, setDiscountCode] = useState('');
+    const [appliedDiscount, setAppliedDiscount] = useState<Discount | null>(null);
+    const [discountLoading, setDiscountLoading] = useState(false);
     const [showPaymentForm, setShowPaymentForm] = useState(false);
 
     const originalPrice = Number(plan.price);
 
-    const discountAmount = appliedCoupon
-        ? appliedCoupon.type === 'percentage'
-            ? (originalPrice * appliedCoupon.value) / 100
-            : appliedCoupon.value
+    const discountAmount = appliedDiscount
+        ? appliedDiscount.type === 'percentage'
+            ? (originalPrice * appliedDiscount.value) / 100
+            : appliedDiscount.value
         : 0;
 
     const finalPrice = Math.max(0, originalPrice - discountAmount);
@@ -90,61 +90,61 @@ export default function PaymentProcessor({ plan, billingCycle, paymentMethods, o
     const enabledPaymentMethods = paymentMethods.filter((method) => method.enabled);
 
     /**
-     * Validates and applies the entered coupon code.
+     * Validates and applies the entered discount code.
      */
-    const handleApplyCoupon = useCallback(async () => {
-        const normalizedCouponCode = couponCode.trim();
+    const handleApplyDiscount = useCallback(async () => {
+        const normalizedDiscountCode = discountCode.trim();
 
-        if (!normalizedCouponCode) {
-            toast.error(translate('Please enter a coupon code'));
+        if (!normalizedDiscountCode) {
+            toast.error(translate('Please enter a discount code'));
             return;
         }
 
-        setCouponLoading(true);
+        setDiscountLoading(true);
 
-        const toastId = toast.loading(translate('Validating provided coupon...'));
+        const toastId = toast.loading(translate('Validating provided discount...'));
 
         try {
-            const response = await fetch(route('subscriptions.coupons.validate'), {
+            const response = await fetch(route('subscriptions.discounts.validate'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     'X-CSRF-TOKEN': csrfToken,
                 },
                 body: JSON.stringify({
-                    coupon_code: normalizedCouponCode,
+                    discount_code: normalizedDiscountCode,
                     plan_id: plan.id,
                     amount: originalPrice,
                 }),
             });
 
-            const data = (await response.json()) as CouponValidationResponse;
+            const data = (await response.json()) as DiscountValidationResponse;
 
             toast.dismiss(toastId);
 
-            if (response.ok && data.valid && data.coupon) {
-                setAppliedCoupon(data.coupon);
-                toast.success(translate('Coupon applied successfully'));
+            if (response.ok && data.valid && data.discount) {
+                setAppliedDiscount(data.discount);
+                toast.success(translate('Discount applied successfully.'));
                 return;
             }
 
-            setAppliedCoupon(null);
-            toast.error(data.message || translate('Invalid coupon code'));
+            setAppliedDiscount(null);
+            toast.error(data.message || translate('Invalid discount code'));
         } catch {
             toast.dismiss(toastId);
-            setAppliedCoupon(null);
-            toast.error(translate('Failed to validate coupon'));
+            setAppliedDiscount(null);
+            toast.error(translate('Failed to validate discount'));
         } finally {
-            setCouponLoading(false);
+            setDiscountLoading(false);
         }
-    }, [couponCode, csrfToken, originalPrice, plan.id, translate]);
+    }, [discountCode, csrfToken, originalPrice, plan.id, translate]);
 
     /**
-     * Removes the currently applied coupon.
+     * Removes the currently applied discount.
      */
-    const handleRemoveCoupon = useCallback(() => {
-        setAppliedCoupon(null);
-        setCouponCode('');
+    const handleRemoveDiscount = useCallback(() => {
+        setAppliedDiscount(null);
+        setDiscountCode('');
     }, []);
 
     /**
@@ -182,7 +182,7 @@ export default function PaymentProcessor({ plan, billingCycle, paymentMethods, o
 
         const commonProps: CommonPaymentProps = {
             planId: plan.id,
-            couponCode,
+            discountCode,
             billingCycle,
             onSuccess,
             onCancel: handlePaymentCancel,
@@ -311,24 +311,24 @@ export default function PaymentProcessor({ plan, billingCycle, paymentMethods, o
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
                     <div className="min-w-0 flex-1">
                         <Input
-                            id="coupon"
+                            id="discount"
                             label={translate('Discount code')}
-                            value={couponCode}
-                            onChange={(event) => setCouponCode(event.target.value)}
-                            disabled={Boolean(appliedCoupon)}
+                            value={discountCode}
+                            onChange={(event) => setDiscountCode(event.target.value)}
+                            disabled={Boolean(appliedDiscount)}
                         />
                     </div>
 
-                    {!appliedCoupon ? (
+                    {!appliedDiscount ? (
                         <Button
                             type="button"
                             size="lg"
                             variant="outline"
-                            onClick={handleApplyCoupon}
-                            disabled={!couponCode.trim() || couponLoading}
+                            onClick={handleApplyDiscount}
+                            disabled={!discountCode.trim() || discountLoading}
                             className="h-14"
                         >
-                            {couponLoading ? (
+                            {discountLoading ? (
                                 <>
                                     <Loader2 aria-hidden="true" className="mr-2 h-4 w-4 animate-spin" />
                                     {translate('Apply')}
@@ -338,27 +338,27 @@ export default function PaymentProcessor({ plan, billingCycle, paymentMethods, o
                             )}
                         </Button>
                     ) : (
-                        <Button type="button" size="lg" variant="outline" onClick={handleRemoveCoupon} className="h-14">
+                        <Button type="button" size="lg" variant="outline" onClick={handleRemoveDiscount} className="h-14">
                             {translate('Remove')}
                         </Button>
                     )}
                 </div>
 
-                {appliedCoupon && (
+                {appliedDiscount && (
                     <div
                         className="flex items-center justify-between gap-3 rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3.5 py-3"
                         role="status"
                     >
                         <div className="min-w-0">
-                            <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">{translate('Coupon applied')}</p>
+                            <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">{translate('Discount applied')}</p>
 
-                            <p className="text-muted-foreground mt-0.5 truncate text-xs">{appliedCoupon.code}</p>
+                            <p className="text-muted-foreground mt-0.5 truncate text-xs">{appliedDiscount.code}</p>
                         </div>
 
                         <span className="shrink-0 text-sm font-semibold text-emerald-700 tabular-nums dark:text-emerald-400">
-                            {appliedCoupon.type === 'percentage'
-                                ? `${appliedCoupon.value}%`
-                                : formatCurrencySimple(appliedCoupon.value, 'USD', 'en-US')}
+                            {appliedDiscount.type === 'percentage'
+                                ? `${appliedDiscount.value}%`
+                                : formatCurrencySimple(appliedDiscount.value, 'USD', 'en-US')}
                         </span>
                     </div>
                 )}
@@ -379,7 +379,7 @@ export default function PaymentProcessor({ plan, billingCycle, paymentMethods, o
                                 <dd className="text-foreground font-medium tabular-nums">{formatCurrencySimple(originalPrice, 'USD', 'en-US')}</dd>
                             </div>
 
-                            {appliedCoupon && (
+                            {appliedDiscount && (
                                 <div className="flex items-center justify-between gap-4 text-sm">
                                     <dt className="text-muted-foreground">{translate('Discount')}</dt>
 

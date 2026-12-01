@@ -54,7 +54,7 @@ class BankPaymentService
             'plan_id' => $plan->getKey(),
             'billing_cycle' => $validated['billing_cycle'],
             'payment_method' => 'bank',
-            'coupon_code' => $validated['coupon_code'] ?? null,
+            'discount_code' => $validated['discount_code'] ?? null,
             'payment_id' => $this->generatePaymentId(),
             'status' => 'pending',
         ];
@@ -177,7 +177,7 @@ class BankPaymentService
                     'customer_email' => (string) $user->email,
                     'plan_name' => (string) $plan->name,
                     'billing_cycle' => (string) $order->billing_cycle,
-                    'coupon_code' => $order->coupon_code,
+                    'discount_code' => $order->discount_code,
                     'original_price' => $order->original_price,
                     'discount_amount' => $order->discount_amount,
                     'final_price' => $order->final_price,

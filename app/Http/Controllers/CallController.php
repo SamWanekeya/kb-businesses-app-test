@@ -448,7 +448,7 @@ class CallController extends Controller
             }
         }
 
-        return redirect()->back()->with('success', __('Call updated successfully'));
+        return redirect()->back()->with('success', __('Call updated successfully.'));
     }
 
     public function destroy($callId)
@@ -465,7 +465,7 @@ class CallController extends Controller
 
         $call->delete();
 
-        return redirect()->back()->with('success', __('Call deleted successfully'));
+        return redirect()->back()->with('success', __('Call deleted successfully.'));
     }
 
     public function toggleStatus(Request $request, $callId)
@@ -480,7 +480,7 @@ class CallController extends Controller
 
         $call->update(['status' => $validated['status']]);
 
-        return redirect()->back()->with('success', __('Call status updated successfully'));
+        return redirect()->back()->with('success', __('Call status updated successfully.'));
     }
 
     public function getParentModuleRecords($module)

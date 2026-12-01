@@ -210,7 +210,7 @@ class MolliePaymentController extends Controller
                             $planOrder->update(['status' => 'approved']);
                             $planOrder->activateSubscription();
 
-                            return redirect()->route('subscriptions.plans.index')->with('success', __('Payment completed successfully! Your plan has been activated.'));
+                            return redirect()->route('subscriptions.plans.index')->with('success', __('Payment completed successfully. Your plan has been activated.'));
                         } elseif ($payment->status === 'pending') {
                             return redirect()->route('subscriptions.plans.index')->with('info', __('Payment is being processed. Your plan will be activated shortly.'));
                         } else {

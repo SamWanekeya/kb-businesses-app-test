@@ -70,6 +70,6 @@ class OrganizationSeeder extends Seeder
             }
         }
 
-        $this->command->info('Created ' . count($organizationNames) . ' organization users successfully!');
+        $this->command->info('Created ' . count($organizationNames) . ' organization users successfully.');
     }
 }

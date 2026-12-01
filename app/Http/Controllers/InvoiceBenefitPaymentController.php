@@ -154,7 +154,7 @@ class InvoiceBenefitPaymentController extends Controller
                 'payment_id' => $tapId ?? $orderId,
             ]);
 
-            return redirect()->route('customer-facing.invoices.public', ['invoice' => encrypt($invoiceId)])->with('success', __('Payment completed successfully!'));
+            return redirect()->route('customer-facing.invoices.public', ['invoice' => encrypt($invoiceId)])->with('success', __('Payment completed successfully.'));
 
         } catch (Exception $e) {
             Log::error('Benefit success callback error', [

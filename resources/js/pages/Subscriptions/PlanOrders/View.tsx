@@ -32,7 +32,7 @@ interface PlanOrder {
     original_price: number | string;
     discount_amount: number | string;
     final_price: number | string;
-    coupon_code?: string | null;
+    discount_code?: string | null;
     payment_id?: string | null;
     ordered_at: string | null;
     processed_at: string | null;
@@ -206,9 +206,9 @@ export default function View({ planOrder }: ViewPlanOrderProps) {
                 </section>
 
                 {/* Optional payment metadata */}
-                {(planOrder.coupon_code || planOrder.payment_id) && (
+                {(planOrder.discount_code || planOrder.payment_id) && (
                     <section aria-label={translate('Payment details')} className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
-                        {planOrder.coupon_code && <DetailRow label={translate('Coupon code')} value={planOrder.coupon_code} />}
+                        {planOrder.discount_code && <DetailRow label={translate('Discount code')} value={planOrder.discount_code} />}
 
                         {planOrder.payment_id && <DetailRow label={translate('Payment ID')} value={planOrder.payment_id} />}
                     </section>

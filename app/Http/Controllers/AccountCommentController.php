@@ -35,7 +35,7 @@ class AccountCommentController extends Controller
             'created_by' => createdBy(),
         ]);
 
-        return redirect()->back()->with('success', __('Comment added successfully'));
+        return redirect()->back()->with('success', __('Comment added successfully.'));
     }
 
     public function updateActivity(Request $request, $accountId, $activityId)
@@ -57,6 +57,6 @@ class AccountCommentController extends Controller
             'description' => $validated['comment'],
         ]);
 
-        return redirect()->back()->with('success', __('Comment updated successfully'));
+        return redirect()->back()->with('success', __('Comment updated successfully.'));
     }
 }

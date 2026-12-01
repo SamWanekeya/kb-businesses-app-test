@@ -229,7 +229,7 @@ export default function MediaLibraryDemo() {
 
             if (response.ok) {
                 setMedia((prev) => prev.filter((item) => item.id !== id));
-                toast.success(result.message || 'Media deleted successfully');
+                toast.success(result.message || 'Media deleted successfully.');
             } else {
                 // Handle demo mode and other errors
                 if (response.status === 403 && result.demo_mode) {

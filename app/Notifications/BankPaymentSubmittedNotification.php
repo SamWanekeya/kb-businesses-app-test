@@ -43,7 +43,7 @@ class BankPaymentSubmittedNotification extends Notification implements
      *     customer_email: string,
      *     plan_name: string,
      *     billing_cycle: string,
-     *     coupon_code: ?string,
+     *     discount_code: ?string,
      *     original_price: mixed,
      *     discount_amount: mixed,
      *     final_price: mixed,
@@ -110,9 +110,9 @@ class BankPaymentSubmittedNotification extends Notification implements
                 'price' => number_format($payment['final_price']),
             ]))
             ->lineIf(
-                filled($payment['coupon_code']),
-                __('Coupon code: :coupon', [
-                    'coupon' => $payment['coupon_code'],
+                filled($payment['discount_code']),
+                __('Discount code: :discount', [
+                    'discount' => $payment['discount_code'],
                 ]),
             )
             ->lineIf(

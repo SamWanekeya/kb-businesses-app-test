@@ -224,7 +224,7 @@ class UserController extends BaseController
         $user->password = Hash::make($request->password);
         $user->save();
 
-        return redirect()->route('users-permissions.users.index')->with('success', __('Password reset successfully'));
+        return redirect()->route('users-permissions.users.index')->with('success', __('Password reset successfully.'));
     }
 
     /**
@@ -256,7 +256,7 @@ class UserController extends BaseController
         $user->status = $user->status === 'active' ? 'inactive' : 'active';
         $user->save();
 
-        return redirect()->route('users-permissions.users.index')->with('success', __('User status updated successfully'));
+        return redirect()->route('users-permissions.users.index')->with('success', __('User status updated successfully.'));
     }
 
     /**

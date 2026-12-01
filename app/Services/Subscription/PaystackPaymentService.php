@@ -100,7 +100,7 @@ class PaystackPaymentService
             'plan_id' => $plan->getKey(),
             'billing_cycle' => $request->string('billing_cycle')->toString(),
             'payment_method' => 'paystack',
-            'coupon_code' => $request->input('coupon_code'),
+            'discount_code' => $request->input('discount_code'),
             'payment_id' => $paymentId,
         ]);
     }

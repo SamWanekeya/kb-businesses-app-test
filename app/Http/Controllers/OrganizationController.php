@@ -151,7 +151,7 @@ class OrganizationController extends Controller
             return redirect()->back()->with('warning', __('Organization created successfully, but welcome email failed: ') . session('email_error'));
         }
 
-        return redirect()->back()->with('success', __('Organization created successfully'));
+        return redirect()->back()->with('success', __('Organization created successfully.'));
     }
 
     /**
@@ -247,7 +247,7 @@ class OrganizationController extends Controller
 
         $organization->save();
 
-        return redirect()->back()->with('success', __('Organization updated successfully'));
+        return redirect()->back()->with('success', __('Organization updated successfully.'));
     }
 
     public function destroy(User $organization)
@@ -259,7 +259,7 @@ class OrganizationController extends Controller
 
         $organization->delete();
 
-        return redirect()->back()->with('success', __('Organization deleted successfully'));
+        return redirect()->back()->with('success', __('Organization deleted successfully.'));
     }
 
     public function resetPassword(Request $request, User $organization)
@@ -276,7 +276,7 @@ class OrganizationController extends Controller
         $organization->password = Hash::make($validated['password']);
         $organization->save();
 
-        return redirect()->back()->with('success', __('Password reset successfully'));
+        return redirect()->back()->with('success', __('Password reset successfully.'));
     }
 
     public function toggleStatus(User $organization)
@@ -289,7 +289,7 @@ class OrganizationController extends Controller
         $organization->status = $organization->status === 'active' ? 'inactive' : 'active';
         $organization->save();
 
-        return redirect()->back()->with('success', __('Organization status updated successfully'));
+        return redirect()->back()->with('success', __('Organization status updated successfully.'));
     }
 
     /**
@@ -430,6 +430,6 @@ class OrganizationController extends Controller
         // Update organization plan
         assignPlanToUser($organization, $plan, $validated['duration']);
 
-        return back()->with('success', __('Plan upgraded successfully'));
+        return back()->with('success', __('Plan upgraded successfully.'));
     }
 }

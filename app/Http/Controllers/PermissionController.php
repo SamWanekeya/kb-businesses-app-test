@@ -40,7 +40,7 @@ class PermissionController extends BaseController
         ]);
 
         if ($permission) {
-            return redirect()->route('permissions.index')->with('success', __('Permission created successfully!'));
+            return redirect()->route('permissions.index')->with('success', __('Permission created successfully.'));
         }
 
         return redirect()->back()->with('error', __('Unable to create permission. Please try again!'));
@@ -83,7 +83,7 @@ class PermissionController extends BaseController
 
             $permission->save();
 
-            return redirect()->route('permissions.index')->with('success', __('Permission updated successfully!'));
+            return redirect()->route('permissions.index')->with('success', __('Permission updated successfully.'));
         }
 
         return redirect()->back()->with('error', __('Unable to update permission. Please try again!'));
@@ -97,7 +97,7 @@ class PermissionController extends BaseController
         if ($permission) {
             $permission->delete();
 
-            return redirect()->route('permissions.index')->with('success', __('Permission deleted successfully!'));
+            return redirect()->route('permissions.index')->with('success', __('Permission deleted successfully.'));
         }
 
         return redirect()->back()->with('error', __('Unable to delete permission. Please try again!'));

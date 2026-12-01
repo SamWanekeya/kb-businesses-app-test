@@ -17,7 +17,7 @@ class PlanOrderController extends BaseController
     public function index(Request $request)
     {
 
-        $query = PlanOrder::with(['user', 'plan', 'coupon', 'processedBy']);
+        $query = PlanOrder::with(['user', 'plan', 'discount', 'processedBy']);
 
         // For Organization
         if (Auth::user()?->hasRole('organization')) {
@@ -86,7 +86,7 @@ class PlanOrderController extends BaseController
                 'original_price' => $planOrder->original_price,
                 'discount_amount' => $planOrder->discount_amount,
                 'final_price' => $planOrder->final_price,
-                'coupon_code' => $planOrder->coupon_code,
+                'discount_code' => $planOrder->discount_code,
                 'payment_method' => $planOrder->payment_method,
                 'payment_id' => $planOrder->payment_id,
                 'status' => $planOrder->status,
@@ -124,7 +124,7 @@ class PlanOrderController extends BaseController
         try {
             $planOrder->approve(Auth::id());
 
-            return redirect()->back()->with('success', __('Plan order approved successfully'));
+            return redirect()->back()->with('success', __('Plan order approved successfully.'));
         } catch (Exception $e) {
             // Fail silently but log once for investigation
             Log::error($e);
@@ -143,7 +143,7 @@ class PlanOrderController extends BaseController
 
             $planOrder->reject(Auth::id(), $request->notes);
 
-            return redirect()->back()->with('success', __('Plan order rejected successfully'));
+            return redirect()->back()->with('success', __('Plan order rejected successfully.'));
         } catch (Exception $e) {
             // Fail silently but log once for investigation
             Log::error($e);

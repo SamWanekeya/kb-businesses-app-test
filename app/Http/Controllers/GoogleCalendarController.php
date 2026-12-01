@@ -33,7 +33,7 @@ class GoogleCalendarController extends Controller
             if (!$isEnabled || !$isAuthorized) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Google Calendar not configured. Please configure Google Calendar JSON credentials in settings.',
+                    'message' => __('Google Calendar not configured. Please configure Google Calendar JSON credentials in settings.'),
                     'needsConfig' => true,
                 ]);
             }
@@ -49,7 +49,7 @@ class GoogleCalendarController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Calendar events synchronized successfully',
+                'message' => __('Calendar events synchronized successfully.'),
                 'events' => $events,
             ]);
         } catch (Exception $e) {

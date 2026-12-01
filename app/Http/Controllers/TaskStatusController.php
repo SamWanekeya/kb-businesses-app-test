@@ -56,7 +56,7 @@ class TaskStatusController extends Controller
 
         TaskStatus::create($validated);
 
-        return redirect()->back()->with('success', __('Task status created successfully'));
+        return redirect()->back()->with('success', __('Task status created successfully.'));
     }
 
     public function update(Request $request, TaskStatus $taskStatus)
@@ -74,7 +74,7 @@ class TaskStatusController extends Controller
 
         $taskStatus->update($validated);
 
-        return redirect()->back()->with('success', __('Task status updated successfully'));
+        return redirect()->back()->with('success', __('Task status updated successfully.'));
     }
 
     public function destroy(TaskStatus $taskStatus)
@@ -92,7 +92,7 @@ class TaskStatusController extends Controller
 
         $taskStatus->delete();
 
-        return redirect()->back()->with('success', __('Task status deleted successfully'));
+        return redirect()->back()->with('success', __('Task status deleted successfully.'));
     }
 
     public function toggleStatus($taskStatusId)
@@ -106,7 +106,7 @@ class TaskStatusController extends Controller
                 $taskStatus->status = $taskStatus->status === 'active' ? 'inactive' : 'active';
                 $taskStatus->save();
 
-                return redirect()->back()->with('success', __('Task-status status updated successfully'));
+                return redirect()->back()->with('success', __('Task-status status updated successfully.'));
             } catch (Exception $e) {
                 return redirect()->back()->with('error', $e->getMessage() ?: __('Failed to update task-status status'));
             }
@@ -117,6 +117,6 @@ class TaskStatusController extends Controller
         $taskStatus->status = $taskStatus->status === 'active' ? 'inactive' : 'active';
         $taskStatus->save();
 
-        return redirect()->back()->with('success', __('Task-status updated successfully'));
+        return redirect()->back()->with('success', __('Task-status updated successfully.'));
     }
 }

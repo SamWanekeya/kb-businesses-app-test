@@ -8,7 +8,7 @@ import { usePage } from '@inertiajs/react';
 interface PaystackPaymentFormProps {
     planId: number;
     planPrice: number;
-    couponCode: string;
+    discountCode: string;
     billingCycle: string;
     paystackKey: string;
     currency: string;
@@ -76,7 +76,7 @@ const PAYSTACK_SCRIPT_URL = 'https://js.paystack.co/v1/inline.js';
 export default function PaystackPaymentForm({
     planId,
     planPrice,
-    couponCode,
+    discountCode,
     billingCycle,
     paystackKey,
     currency,
@@ -151,7 +151,7 @@ export default function PaystackPaymentForm({
                     processPayment('paystack', {
                         planId,
                         billingCycle,
-                        couponCode,
+                        discountCode,
                         payment_id: response.reference,
                     });
                 },
@@ -210,7 +210,19 @@ export default function PaystackPaymentForm({
         return () => {
             cancelled = true;
         };
-    }, [auth.user?.email, auth.user?.name, billingCycle, couponCode, currency, onCancel, paystackKey, planId, planPrice, processPayment, translate]);
+    }, [
+        auth.user?.email,
+        auth.user?.name,
+        billingCycle,
+        discountCode,
+        currency,
+        onCancel,
+        paystackKey,
+        planId,
+        planPrice,
+        processPayment,
+        translate,
+    ]);
 
     if (!paystackKey) {
         return <div className="text-destructive p-4 text-center">{translate('Paystack not configured')}</div>;

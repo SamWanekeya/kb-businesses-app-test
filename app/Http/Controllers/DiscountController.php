@@ -126,7 +126,7 @@ class DiscountController extends BaseController
 
         $discount = Discount::create($data);
 
-        return redirect()->route('discounts.index')->with('success', __('Discount created successfully!'));
+        return redirect()->route('discounts.index')->with('success', __('Discount created successfully.'));
     }
 
     /**
@@ -196,7 +196,7 @@ class DiscountController extends BaseController
         ]);
 
         return redirect()->back()->with([
-            'success' => __('Discount status updated successfully!'),
+            'success' => __('Discount status updated successfully.'),
         ]);
     }
 
@@ -217,7 +217,7 @@ class DiscountController extends BaseController
 
         $discount->update($data);
 
-        return redirect()->route('discounts.index')->with('success', __('Discount updated successfully!'));
+        return redirect()->route('discounts.index')->with('success', __('Discount updated successfully.'));
     }
 
     /**
@@ -227,6 +227,6 @@ class DiscountController extends BaseController
     {
         $discount->delete();
 
-        return redirect()->route('discounts.index')->with('success', __('Discount deleted successfully!'));
+        return redirect()->route('discounts.index')->with('success', __('Discount deleted successfully.'));
     }
 }

@@ -203,7 +203,7 @@ class MediaController extends Controller
 
         if (count($uploadedMedia) > 0 && empty($errors)) {
             return response()->json([
-                'message' => count($uploadedMedia) . __(' file(s) uploaded successfully'),
+                'message' => count($uploadedMedia) . __(' file(s) uploaded successfully.'),
                 'data' => $uploadedMedia,
             ]);
         } elseif (count($uploadedMedia) > 0 && !empty($errors)) {
@@ -425,7 +425,7 @@ class MediaController extends Controller
             $mediaItem->delete();
         }
 
-        return response()->json(['message' => __('Media deleted successfully')]);
+        return response()->json(['message' => __('Media deleted successfully.')]);
     }
 
     /**

@@ -165,7 +165,7 @@ class InvoicePayTRPaymentController extends Controller
                 'merchant_oid' => $merchantOid,
             ]);
 
-            return redirect()->route('customer-facing.invoices.public', ['invoice' => encrypt($invoiceId)])->with('success', __('Payment completed successfully!'));
+            return redirect()->route('customer-facing.invoices.public', ['invoice' => encrypt($invoiceId)])->with('success', __('Payment completed successfully.'));
 
         } catch (Exception $e) {
             Log::error('PayTR invoice success callback error', [

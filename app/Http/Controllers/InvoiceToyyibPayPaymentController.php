@@ -187,7 +187,7 @@ class InvoiceToyyibPayPaymentController extends Controller
                     ]);
                 }
 
-                return redirect()->route('customer-facing.invoices.public', ['invoice' => encrypt($invoiceId)])->with('success', __('Payment completed successfully!'));
+                return redirect()->route('customer-facing.invoices.public', ['invoice' => encrypt($invoiceId)])->with('success', __('Payment completed successfully.'));
             } else {
                 return redirect()->route('customer-facing.invoices.public', ['invoice' => encrypt($invoiceId)])->with('error', __('Payment was not completed. Please try again.'));
             }

@@ -150,7 +150,7 @@ class InvoiceTapPaymentController extends Controller
                 ]);
 
                 return redirect()->route('customer-facing.invoices.public', encrypt($invoiceId))
-                    ->with('success', __('Payment completed successfully!'));
+                    ->with('success', __('Payment completed successfully.'));
             } else {
                 return redirect()->route('customer-facing.invoices.public', encrypt($invoiceId))->with('error', __('Payment failed'));
             }

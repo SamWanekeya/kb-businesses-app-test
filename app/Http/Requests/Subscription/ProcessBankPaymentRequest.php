@@ -14,13 +14,13 @@ use Illuminate\Validation\Rule;
  * Validation responsibilities:
  * - Validate the selected plan.
  * - Validate the billing cycle.
- * - Validate optional coupon information.
+ * - Validate optional discount information.
  * - Validate the submitted payment amount.
  * - Validate the optional payment receipt.
  *
  * The submitted amount is validated for request integrity but is not trusted
  * as the authoritative order price. Pricing is resolved by createPlanOrder()
- * from the selected plan, billing cycle, and coupon.
+ * from the selected plan, billing cycle, and discount.
  */
 class ProcessBankPaymentRequest extends FormRequest
 {
@@ -54,7 +54,7 @@ class ProcessBankPaymentRequest extends FormRequest
                 ]),
             ],
 
-            'coupon_code' => [
+            'discount_code' => [
                 'nullable',
                 'string',
                 'max:100',
@@ -90,8 +90,8 @@ class ProcessBankPaymentRequest extends FormRequest
             'billing_cycle.required' => __('Please select a billing cycle.'),
             'billing_cycle.in' => __('The selected billing cycle is invalid.'),
 
-            'coupon_code.string' => __('The coupon code must be a valid string.'),
-            'coupon_code.max' => __('The coupon code may not exceed 100 characters.'),
+            'discount_code.string' => __('The discount code must be a valid string.'),
+            'discount_code.max' => __('The discount code may not exceed 100 characters.'),
 
             'amount.required' => __('The payment amount field is required.'),
             'amount.numeric' => __('The payment amount must be a valid number.'),

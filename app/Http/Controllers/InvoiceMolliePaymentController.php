@@ -177,7 +177,7 @@ class InvoiceMolliePaymentController extends Controller
                     ]);
                 }
 
-                return redirect()->route('customer-facing.invoices.public', ['invoice' => encrypt($invoiceId)])->with('success', __('Payment completed successfully!'));
+                return redirect()->route('customer-facing.invoices.public', ['invoice' => encrypt($invoiceId)])->with('success', __('Payment completed successfully.'));
             } elseif ($molliePayment->status === 'pending' || $molliePayment->status === 'open') {
                 return redirect()->route('customer-facing.invoices.public', ['invoice' => encrypt($invoiceId)])->with('info', __('Payment is being processed. Your invoice will be updated shortly.'));
             } else {

@@ -87,7 +87,7 @@ export default function KakbimaIntelligenceModal({ isOpen, onClose, onGenerate, 
             // Check both HTTP status and success flag from controller
             if (response.ok && data.success !== false) {
                 setGeneratedContent(data.content);
-                toast.success(translate('Content generated successfully'));
+                toast.success(translate('Content generated successfully.'));
             } else {
                 // Show error message from controller or default message
                 const errorMessage = data.message;

@@ -19,6 +19,6 @@ class NewsletterSeeder extends Seeder
             ]);
         }
 
-        $this->command->info('10 newsletter subscriptions created successfully!');
+        $this->command->info('10 newsletter subscriptions created successfully.');
     }
 }

@@ -75,7 +75,7 @@ class PlanRequestService
                 'plan_id' => $plan->id,
                 'billing_cycle' => $billingCycle,
                 'payment_method' => 'Plan Request',
-                'coupon_code' => null,
+                'discount_code' => null,
                 'payment_id' => null,
                 'status' => 'approved',
                 'processed_at' => $now,

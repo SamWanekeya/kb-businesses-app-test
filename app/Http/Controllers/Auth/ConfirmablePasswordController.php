@@ -54,6 +54,6 @@ class ConfirmablePasswordController extends Controller
 
         return redirect()->intended(
             route('dashboard.index', absolute: false)
-        )->with('success', __('Password confirmed successfully'));
+        )->with('success', __('Password confirmed successfully.'));
     }
 }

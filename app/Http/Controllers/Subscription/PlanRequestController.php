@@ -149,7 +149,7 @@ class PlanRequestController extends BaseController
 
         return redirect()
             ->route('subscriptions.plan-requests.index')
-            ->with('success', __('Plan request approved successfully'));
+            ->with('success', __('Plan request approved successfully.'));
     }
 
     /**
@@ -177,7 +177,7 @@ class PlanRequestController extends BaseController
 
         return redirect()
             ->route('subscriptions.plan-requests.index')
-            ->with('success', __('Plan request rejected successfully'));
+            ->with('success', __('Plan request rejected successfully.'));
     }
 
     /**

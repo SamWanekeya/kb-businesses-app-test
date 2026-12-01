@@ -14,7 +14,7 @@ import { route } from '@utils/Routes';
 interface BankTransferFormProps {
     planId: number;
     planPrice: number;
-    couponCode: string;
+    discountCode: string;
     billingCycle: string;
     bankDetails: string;
     currencySymbol?: string;
@@ -40,7 +40,7 @@ const ACCEPTED_FILE_EXTENSIONS = '.jpg,.jpeg,.png,.pdf';
  * The component intentionally keeps payment submission and receipt handling
  * local because the workflow is specific to bank-transfer payments.
  */
-export default function BankTransferForm({ planId, planPrice, couponCode, billingCycle, bankDetails, onSuccess, onCancel }: BankTransferFormProps) {
+export default function BankTransferForm({ planId, planPrice, discountCode, billingCycle, bankDetails, onSuccess, onCancel }: BankTransferFormProps) {
     const { t: translate } = useTranslation();
 
     const [processing, setProcessing] = useState(false);
@@ -114,7 +114,7 @@ export default function BankTransferForm({ planId, planPrice, couponCode, billin
 
         formData.append('plan_id', planId.toString());
         formData.append('billing_cycle', billingCycle);
-        formData.append('coupon_code', couponCode);
+        formData.append('discount_code', discountCode);
         formData.append('amount', planPrice.toString());
         formData.append('receipt', receipt);
 
@@ -138,7 +138,7 @@ export default function BankTransferForm({ planId, planPrice, couponCode, billin
                 setProcessing(false);
             },
         });
-    }, [billingCycle, couponCode, onSuccess, planId, planPrice, receipt, translate]);
+    }, [billingCycle, discountCode, onSuccess, planId, planPrice, receipt, translate]);
 
     return (
         <div className="space-y-6">

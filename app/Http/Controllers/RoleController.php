@@ -265,7 +265,7 @@ class RoleController extends BaseController
 
             $role->delete();
 
-            return redirect()->route('users-permissions.roles.index')->with('success', __('Role deleted successfully!'));
+            return redirect()->route('users-permissions.roles.index')->with('success', __('Role deleted successfully.'));
         }
 
         return redirect()->back()->with('error', __('Unable to delete role. Please try again!'));

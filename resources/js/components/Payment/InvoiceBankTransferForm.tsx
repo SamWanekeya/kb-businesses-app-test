@@ -68,7 +68,7 @@ export function InvoiceBankTransferForm({ invoiceId, amount, paymentType, bankDe
 
         router.post(route('customer-facing.invoice.bank.payment'), formData, {
             onSuccess: () => {
-                toast.success(translate('Payment request submitted successfully'));
+                toast.success(translate('Payment request submitted successfully.'));
                 onSuccess();
             },
             onError: (errors) => {

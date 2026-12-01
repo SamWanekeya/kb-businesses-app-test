@@ -287,7 +287,7 @@ class AccountController extends Controller
             try {
                 $account->update($validated);
 
-                return redirect()->route('accounts.index')->with('success', __('Account updated successfully'));
+                return redirect()->route('accounts.index')->with('success', __('Account updated successfully.'));
             } catch (Exception $e) {
                 return redirect()->back()->with('error', $e->getMessage() ?: __('Failed to update account'));
             }
@@ -306,7 +306,7 @@ class AccountController extends Controller
             try {
                 $account->delete();
 
-                return redirect()->back()->with('success', __('Account deleted successfully'));
+                return redirect()->back()->with('success', __('Account deleted successfully.'));
             } catch (Exception $e) {
                 return redirect()->back()->with('error', $e->getMessage() ?: __('Failed to delete account'));
             }
@@ -326,7 +326,7 @@ class AccountController extends Controller
                 $account->status = $account->status === 'active' ? 'inactive' : 'active';
                 $account->save();
 
-                return redirect()->back()->with('success', __('Account status updated successfully'));
+                return redirect()->back()->with('success', __('Account status updated successfully.'));
             } catch (Exception $e) {
                 return redirect()->back()->with('error', $e->getMessage() ?: __('Failed to update account status'));
             }
@@ -343,7 +343,7 @@ class AccountController extends Controller
 
         AccountActivity::where('account_id', $account->id)->delete();
 
-        return redirect()->back()->with('success', __('All activities deleted successfully'));
+        return redirect()->back()->with('success', __('All activities deleted successfully.'));
     }
 
     public function deleteActivity($accountId, $activityId)
@@ -356,7 +356,7 @@ class AccountController extends Controller
             ->where('account_id', $account->id)
             ->delete();
 
-        return redirect()->back()->with('success', __('Activity deleted successfully'));
+        return redirect()->back()->with('success', __('Activity deleted successfully.'));
     }
 
     public function fileExport()

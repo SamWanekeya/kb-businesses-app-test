@@ -138,7 +138,7 @@ class InvoicePayTabsPaymentController extends Controller
                 'cart_id' => $cartId,
             ]);
 
-            return redirect()->route('customer-facing.invoices.public', ['invoice' => encrypt($invoiceId)])->with('success', __('Payment completed successfully!'));
+            return redirect()->route('customer-facing.invoices.public', ['invoice' => encrypt($invoiceId)])->with('success', __('Payment completed successfully.'));
 
         } catch (Exception $e) {
             Log::info('PayTabs success callback error', [

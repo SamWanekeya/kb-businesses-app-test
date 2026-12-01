@@ -83,7 +83,7 @@ class MediaItemSeeder extends Seeder
             }
         }
 
-        $this->command->info('Created ' . MediaItem::count() . ' media items successfully!');
+        $this->command->info('Created ' . MediaItem::count() . ' media items successfully.');
     }
 
     // NFC card media seeding method removed

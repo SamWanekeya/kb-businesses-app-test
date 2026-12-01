@@ -214,7 +214,7 @@ class ReferralProgramSeeder extends Seeder
             }
         }
 
-        $this->command->info('Referral program data created successfully!');
+        $this->command->info('Referral program data created successfully.');
         $this->command->info('Main Organization (MORE data): organization@kakbima.dev / password');
         $this->command->info('Other Organizations (LESS data): organizationa@kakbima.dev, organizationb@kakbima.dev, organizationc@kakbima.dev / password');
         $this->command->info('Main organization earnings: $' . Referral::where('organization_id', $mainOrganization->id)->sum('amount'));

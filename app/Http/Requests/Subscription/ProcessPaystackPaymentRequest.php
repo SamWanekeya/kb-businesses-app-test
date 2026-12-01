@@ -12,7 +12,7 @@ use Illuminate\Validation\Rule;
  * - Authenticate the payment-processing request.
  * - Validate the Paystack payment reference.
  * - Validate the selected plan and billing cycle.
- * - Normalize optional coupon input.
+ * - Normalize optional discount input.
  *
  * Architectural Notes:
  * - Request validation is intentionally kept outside the controller.
@@ -62,7 +62,7 @@ class ProcessPaystackPaymentRequest extends FormRequest
                 ]),
             ],
 
-            'coupon_code' => [
+            'discount_code' => [
                 'nullable',
                 'string',
                 'max:100',
@@ -93,22 +93,22 @@ class ProcessPaystackPaymentRequest extends FormRequest
             'billing_cycle.string' => __('The billing cycle is invalid.'),
             'billing_cycle.in' => __('The selected billing cycle is invalid.'),
 
-            'coupon_code.string' => __('The coupon code must be valid.'),
-            'coupon_code.max' => __('The coupon code is too long.'),
+            'discount_code.string' => __('The discount code must be valid.'),
+            'discount_code.max' => __('The discount code is too long.'),
         ];
     }
 
     /**
      * Prepare optional input before validation.
      *
-     * Empty coupon values are normalized to null so downstream
+     * Empty discount values are normalized to null so downstream
      * payment processing receives a predictable value.
      */
     protected function prepareForValidation(): void
     {
-        if ($this->has('coupon_code') && blank($this->input('coupon_code'))) {
+        if ($this->has('discount_code') && blank($this->input('discount_code'))) {
             $this->merge([
-                'coupon_code' => null,
+                'discount_code' => null,
             ]);
         }
     }

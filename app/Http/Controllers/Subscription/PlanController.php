@@ -96,7 +96,7 @@ class PlanController extends Controller
 
         return back()->with(
             'success',
-            __('Plan :status successfully', [
+            __('Plan :status successfully.', [
                 'status' => $status,
             ]),
         );
@@ -210,7 +210,7 @@ class PlanController extends Controller
 
         return back()->with(
             'success',
-            __('Plan request submitted successfully'),
+            __('Plan request submitted successfully.'),
         );
     }
 
@@ -267,7 +267,7 @@ class PlanController extends Controller
 
         return back()->with(
             'success',
-            __('Subscription request submitted successfully'),
+            __('Subscription request submitted successfully.'),
         );
     }
 }

@@ -155,7 +155,7 @@ class InvoiceCashfreePaymentController extends Controller
             $orderData = $this->makeCashfreeApiCall('get', '/orders/' . $validated['order_id'], null, $settings['paymentSettings']);
 
             if ($orderData['order_status'] !== 'PAID') {
-                return response()->json(['error' => __('Payment not completed successfully')], 400);
+                return response()->json(['error' => __('Payment not completed successfully.')], 400);
             }
 
             $payments = $this->makeCashfreeApiCall('get', '/orders/' . $validated['order_id'] . '/payments', null, $settings['paymentSettings']);

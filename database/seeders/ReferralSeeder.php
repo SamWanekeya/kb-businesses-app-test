@@ -37,6 +37,6 @@ class ReferralSeeder extends Seeder
             ]);
         }
 
-        $this->command->info('Referrals seeded successfully!');
+        $this->command->info('Referrals seeded successfully.');
     }
 }

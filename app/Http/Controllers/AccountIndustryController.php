@@ -55,7 +55,7 @@ class AccountIndustryController extends Controller
             'created_by' => createdBy(),
         ]);
 
-        return redirect()->back()->with('success', __('Account industry created successfully'));
+        return redirect()->back()->with('success', __('Account industry created successfully.'));
     }
 
     public function destroy(AccountIndustry $accountIndustry)
@@ -66,7 +66,7 @@ class AccountIndustryController extends Controller
 
         $accountIndustry->delete();
 
-        return redirect()->back()->with('success', __('Account industry deleted successfully'));
+        return redirect()->back()->with('success', __('Account industry deleted successfully.'));
     }
 
     public function toggleStatus(AccountIndustry $accountIndustry)
@@ -75,7 +75,7 @@ class AccountIndustryController extends Controller
             'status' => $accountIndustry->status === 'active' ? 'inactive' : 'active',
         ]);
 
-        return redirect()->back()->with('success', __('Account industry status updated successfully'));
+        return redirect()->back()->with('success', __('Account industry status updated successfully.'));
     }
 
     public function update(Request $request, AccountIndustry $accountIndustry)
@@ -89,6 +89,6 @@ class AccountIndustryController extends Controller
 
         $accountIndustry->update($request->all());
 
-        return redirect()->back()->with('success', __('Account industry updated successfully'));
+        return redirect()->back()->with('success', __('Account industry updated successfully.'));
     }
 }

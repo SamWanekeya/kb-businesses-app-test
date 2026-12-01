@@ -120,7 +120,7 @@ class CoinGatePaymentController extends Controller
             // Clear session
             session()->forget('coingate_data');
 
-            return redirect()->route('subscriptions.plans.index')->with('success', __('Plan activated successfully!'));
+            return redirect()->route('subscriptions.plans.index')->with('success', __('Plan activated successfully.'));
 
         } catch (Exception $e) {
             Log::error('CoinGate callback error: ' . $e->getMessage());

@@ -175,7 +175,7 @@ class CashfreeController extends Controller
             $orderData = $this->makeCashfreeApiCall('get', '/orders/' . $validated['order_id']);
 
             if ($orderData['order_status'] !== 'PAID') {
-                throw new Exception(__('Payment not completed successfully'));
+                throw new Exception(__('Payment not completed successfully.'));
             }
 
             // Get payment details

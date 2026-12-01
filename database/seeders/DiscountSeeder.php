@@ -162,6 +162,6 @@ class DiscountSeeder extends Seeder
             }
         }
 
-        $this->command->info('Sample discounts created successfully!');
+        $this->command->info('Sample discounts created successfully.');
     }
 }

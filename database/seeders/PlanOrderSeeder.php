@@ -78,6 +78,6 @@ class PlanOrderSeeder extends Seeder
             }
         }
 
-        $this->command->info('Plan orders created successfully!');
+        $this->command->info('Plan orders created successfully.');
     }
 }

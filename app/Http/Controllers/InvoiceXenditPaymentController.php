@@ -176,7 +176,7 @@ class InvoiceXenditPaymentController extends Controller
             ]);
 
             return redirect()->route('customer-facing.invoices.public', encrypt($invoiceId))
-                ->with('success', __('Payment completed successfully!'));
+                ->with('success', __('Payment completed successfully.'));
 
         } catch (Exception $e) {
             Log::error('Xendit invoice success error', [
