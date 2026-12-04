@@ -343,13 +343,8 @@ export default function PlanCreateEditForm({ plan, hasDefaultPlan = false }: Pro
                                         required
                                         aria-invalid={Boolean(errors.name)}
                                         aria-describedby={errors.name ? 'name-error' : undefined}
+                                        error={errors.name}
                                     />
-
-                                    {errors.name && (
-                                        <p id="name-error" role="alert" className="text-sm text-red-600 dark:text-red-400">
-                                            {errors.name}
-                                        </p>
-                                    )}
                                 </div>
 
                                 <div className="grid gap-2">
@@ -367,13 +362,8 @@ export default function PlanCreateEditForm({ plan, hasDefaultPlan = false }: Pro
                                         required
                                         aria-invalid={Boolean(errors.price)}
                                         aria-describedby={errors.price ? 'price-error' : undefined}
+                                        error={errors.price}
                                     />
-
-                                    {errors.price && (
-                                        <p id="price-error" role="alert" className="text-sm text-red-600 dark:text-red-400">
-                                            {errors.price}
-                                        </p>
-                                    )}
                                 </div>
 
                                 <div className="grid gap-2">
@@ -390,17 +380,12 @@ export default function PlanCreateEditForm({ plan, hasDefaultPlan = false }: Pro
                                         onValidate={(valid, message) => handleValidate('yearly_price', valid, message)}
                                         aria-invalid={Boolean(errors.yearly_price)}
                                         aria-describedby={errors.yearly_price ? 'yearly-price-error' : undefined}
+                                        error={errors.yearly_price}
                                     />
 
                                     <p className="text-foreground/75 text-xs">
                                         {translate('If left empty, yearly price will be calculated as 80% of monthly price × 12')}
                                     </p>
-
-                                    {errors.yearly_price && (
-                                        <p id="yearly-price-error" role="alert" className="text-sm text-red-600 dark:text-red-400">
-                                            {errors.yearly_price}
-                                        </p>
-                                    )}
                                 </div>
 
                                 <div className="grid gap-2">
@@ -431,13 +416,8 @@ export default function PlanCreateEditForm({ plan, hasDefaultPlan = false }: Pro
                                         required
                                         aria-invalid={Boolean(errors.maximum_users)}
                                         aria-describedby={errors.maximum_users ? 'maximum-users-error' : undefined}
+                                        error={errors.maximum_users}
                                     />
-
-                                    {errors.maximum_users && (
-                                        <p id="maximum-users-error" role="alert" className="text-sm text-red-600 dark:text-red-400">
-                                            {errors.maximum_users}
-                                        </p>
-                                    )}
                                 </div>
 
                                 <div className="grid gap-2">
@@ -455,13 +435,8 @@ export default function PlanCreateEditForm({ plan, hasDefaultPlan = false }: Pro
                                         required
                                         aria-invalid={Boolean(errors.maximum_staffs)}
                                         aria-describedby={errors.maximum_staffs ? 'maximum-staffs-error' : undefined}
+                                        error={errors.maximum_staffs}
                                     />
-
-                                    {errors.maximum_staffs && (
-                                        <p id="maximum-staffs-error" role="alert" className="text-sm text-red-600 dark:text-red-400">
-                                            {errors.maximum_staffs}
-                                        </p>
-                                    )}
                                 </div>
 
                                 <div className="grid gap-2">
@@ -479,13 +454,8 @@ export default function PlanCreateEditForm({ plan, hasDefaultPlan = false }: Pro
                                         required
                                         aria-invalid={Boolean(errors.storage_limit)}
                                         aria-describedby={errors.storage_limit ? 'storage-limit-error' : undefined}
+                                        error={errors.storage_limit}
                                     />
-
-                                    {errors.storage_limit && (
-                                        <p id="storage-limit-error" role="alert" className="text-sm text-red-600 dark:text-red-400">
-                                            {errors.storage_limit}
-                                        </p>
-                                    )}
                                 </div>
 
                                 <div className="grid gap-2">
@@ -502,13 +472,8 @@ export default function PlanCreateEditForm({ plan, hasDefaultPlan = false }: Pro
                                         onValidate={(valid, message) => handleValidate('trial_days', valid, message)}
                                         aria-invalid={Boolean(errors.trial_days)}
                                         aria-describedby={errors.trial_days ? 'trial-days-error' : undefined}
+                                        error={errors.trial_days}
                                     />
-
-                                    {errors.trial_days && (
-                                        <p id="trial-days-error" role="alert" className="text-sm text-red-600 dark:text-red-400">
-                                            {errors.trial_days}
-                                        </p>
-                                    )}
                                 </div>
                             </div>
                         </div>

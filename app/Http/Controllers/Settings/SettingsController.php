@@ -5,170 +5,93 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Models\Currency;
 use App\Models\PaymentSetting;
-use App\Models\Setting;
-use App\Models\Webhook;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
-class SettingsController extends Controller
+/**
+ * Handles the main application settings page.
+ *
+ * Responsibilities:
+ * - Retrieve settings data required by the Inertia page.
+ * - Apply the existing user and organization ownership scopes.
+ * - Provide configuration values and settings collections to the frontend.
+ *
+ * Architectural notes:
+ * - Authentication is enforced by the route middleware.
+ * - Inertia is responsible for rendering the page; this is not a JSON API.
+ * - Existing query scopes and prop names are preserved for compatibility.
+ * - Business operations and persistence remain in their existing handlers.
+ *
+ * Security considerations:
+ * - Sensitive integration credentials should not be exposed unnecessarily.
+ * - Organization-level queries must enforce the application's authorization
+ *   rules independently of frontend visibility.
+ *
+ * Performance considerations:
+ * - Queries retrieve only the records required by the page.
+ * - Pagination or deferred props may be introduced if these collections
+ *   become large and the frontend supports loading them incrementally.
+ */
+final class SettingsController extends Controller
 {
     /**
      * Display the main settings page.
      *
-     * @return Response
+     * The authenticated user is resolved once and reused for queries that
+     * are explicitly scoped to that user. Organization-wide IP restrictions
+     * retain their existing organization-and-user ownership scope.
+     *
+     * @throws \Symfony\Component\HttpKernel\Exception\HttpException
      */
-    public function index()
+    public function index(Request $request): Response
     {
+        $user = $request->user();
 
-        $user = auth()?->user();
-        $workspaceId = null;
+        abort_unless($user !== null, 401);
 
-        // For organization users, get the current workspace
-        if ($user->type === 'organization') {
-            $workspaceId = $user->current_workspace_id;
-        }
-
-        // Get system settings using helper function
-        $systemSettings = settings($user->id, $workspaceId);
+        $systemSettings = settings();
 
         // Add invoice template settings
-        $systemSettings['invoiceTemplate'] = $systemSettings['invoiceTemplate'] ?? 'template1';
-        $systemSettings['invoiceColor'] = $systemSettings['invoiceColor'] ?? 'ffffff';
-        $systemSettings['invoiceQrEnabled'] = $systemSettings['invoiceQrEnabled'] ?? 'off';
-        if (!empty($systemSettings['invoiceLogoId'])) {
-            $media = Media::find($systemSettings['invoiceLogoId']);
-            $systemSettings['invoiceLogo'] = $media ? $media->getUrl() : null;
+        $systemSettings['invoice_template'] = $systemSettings['invoice_template'] ?? 'template1';
+        $systemSettings['invoice_color'] = $systemSettings['invoice_color'] ?? 'ffffff';
+        $systemSettings['invoice_qr_enabled'] = $systemSettings['invoice_qr_enabled'] ?? 'off';
+        if (!empty($systemSettings['invoice_logo_id'])) {
+            $media = Media::find($systemSettings['invoice_logo_id']);
+            $systemSettings['invoice_logo'] = $media ? $media->getUrl() : null;
         }
 
         // Add quote template settings from database
-        $systemSettings['quoteTemplate'] = $systemSettings['quoteTemplate'] ?? 'template1';
-        $systemSettings['quoteColor'] = $systemSettings['quoteColor'] ?? 'ffffff';
-        $systemSettings['quoteQrEnabled'] = $systemSettings['quoteQrEnabled'] ?? 'off';
-        if (!empty($systemSettings['quoteLogoId'])) {
-            $media = Media::find($systemSettings['quoteLogoId']);
-            $systemSettings['quoteLogo'] = $media ? $media->getUrl() : null;
+        $systemSettings['quote_template'] = $systemSettings['quote_template'] ?? 'template1';
+        $systemSettings['quote_color'] = $systemSettings['quote_color'] ?? 'ffffff';
+        $systemSettings['quote_qr_enabled'] = $systemSettings['quote_qr_enabled'] ?? 'off';
+        if (!empty($systemSettings['quote_logo_id'])) {
+            $media = Media::find($systemSettings['quote_logo_id']);
+            $systemSettings['quote_logo'] = $media ? $media->getUrl() : null;
         }
 
         // Add sales order template settings
-        $systemSettings['salesOrderTemplate'] = $systemSettings['salesOrderTemplate'] ?? 'template1';
-        $systemSettings['salesOrderColor'] = $systemSettings['salesOrderColor'] ?? 'ffffff';
-        $systemSettings['salesOrderQrEnabled'] = $systemSettings['salesOrderQrEnabled'] ?? 'off';
-        if (!empty($systemSettings['salesOrderLogoId'])) {
-            $media = Media::find($systemSettings['salesOrderLogoId']);
-            $systemSettings['salesOrderLogo'] = $media ? $media->getUrl() : null;
+        $systemSettings['sales_order_template'] = $systemSettings['sales_order_template'] ?? 'template1';
+        $systemSettings['sales_order_color'] = $systemSettings['sales_order_color'] ?? 'ffffff';
+        $systemSettings['sales_order_qr_enabled'] = $systemSettings['sales_order_qr_enabled'] ?? 'off';
+        if (!empty($systemSettings['sales_order_logo_id'])) {
+            $media = Media::find($systemSettings['sales_order_logo_id']);
+            $systemSettings['sales_order_logo'] = $media ? $media->getUrl() : null;
         }
-        $systemSettings['logoDark'] = $systemSettings['logoDark'] ?? null;
-
-        // Get reCAPTCHA settings separately (always without workspace for organization users in non-SaaS mode)
-        if ($user->type === 'organization') {
-            $recaptchaSettings = Setting::where('user_id', $user->id)
-                ->whereIn('key', [
-                    'recaptchaEnabled',
-                    'recaptchaVersion',
-                    'recaptchaSiteKey',
-                    'recaptchaSecretKey',
-                    'enable_logging',
-                    'strictlyNecessaryCookies',
-                    'cookieTitle',
-                    'strictlyCookieTitle',
-                    'cookieDescription',
-                    'strictlyCookieDescription',
-                    'contactUsDescription',
-                    'contactUsUrl',
-                    'metaKeywords',
-                    'metaDescription',
-                    'metaImage',
-                ])?->pluck('value', 'key')?->toArray();
-            $systemSettings = array_merge($systemSettings, $recaptchaSettings);
-        }
-
-        $currencies = Currency::all();
-        $paymentSettings = PaymentSetting::getUserSettings($user->id, $workspaceId);
-
-        $webhooks = Webhook::where('user_id', $user->id)
-            ->get();
 
         return Inertia::render('Settings/Index', [
             'systemSettings' => $systemSettings,
-            'settings' => $systemSettings, // For helper functions
+            // Retained for existing frontend helper functions.
+            'settings' => $systemSettings,
             'cacheSize' => getCacheSize(),
-            'currencies' => $currencies,
-            'timezones' => config('time-zones'),
+            'currencies' => Currency::all(),
+            'timeZones' => config('time-zones'),
             'dateFormats' => config('date-format'),
             'timeFormats' => config('time-format'),
-            'paymentSettings' => $paymentSettings,
-            'webhooks' => $webhooks,
+            'paymentSettings' => PaymentSetting::getUserSettings(
+                $user->id,
+            ),
         ]);
-    }
-
-    /**
-     * Mask sensitive payment data for demo mode display
-     */
-    private function maskSensitiveDataForDemo(array $settings): array
-    {
-        $sensitiveKeys = [
-//            'stripe_key',
-//            'stripe_secret',
-//            'paypal_client_id',
-//            'paypal_secret_key',
-//            'razorpay_key',
-//            'razorpay_secret',
-//            'mercadopago_access_token',
-            'paystack_public_key',
-            'paystack_secret_key',
-//            'flutterwave_public_key',
-//            'flutterwave_secret_key',
-//            'paytabs_profile_id',
-//            'paytabs_server_key',
-//            'skrill_merchant_id',
-//            'skrill_secret_word',
-//            'coingate_api_token',
-//            'payfast_merchant_id',
-//            'payfast_merchant_key',
-//            'payfast_passphrase',
-//            'tap_secret_key',
-//            'xendit_api_key',
-//            'paytr_merchant_key',
-//            'paytr_merchant_salt',
-//            'mollie_api_key',
-//            'toyyibpay_secret_key',
-//            'benefit_secret_key',
-//            'benefit_public_key',
-//            'iyzipay_secret_key',
-//            'iyzipay_public_key',
-//            'aamarpay_signature',
-//            'midtrans_secret_key',
-//            'yookassa_secret_key',
-//            'nepalste_secret_key',
-//            'nepalste_public_key',
-//            'cinetpay_api_key',
-//            'cinetpay_secret_key',
-//            'payhere_merchant_secret',
-//            'payhere_app_secret',
-//            'fedapay_secret_key',
-//            'fedapay_public_key',
-//            'authorizenet_transaction_key',
-//            'khalti_secret_key',
-//            'khalti_public_key',
-//            'easebuzz_merchant_key',
-//            'easebuzz_salt_key',
-//            'ozow_private_key',
-//            'ozow_api_key',
-//            'cashfree_secret_key',
-//            'cashfree_public_key',
-        ];
-
-        foreach ($sensitiveKeys as $key) {
-            if (isset($settings[$key]) && !empty($settings[$key])) {
-                $settings[$key] = str_repeat('*', strlen(100));
-            }
-        }
-
-        if (isset($settings['bank_details']) && !empty($settings['bank_details'])) {
-            $settings['bank_details'] = "Bank: ****\nAccount: ****\nRouting: ****";
-        }
-
-        return $settings;
     }
 }

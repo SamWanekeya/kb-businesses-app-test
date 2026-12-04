@@ -8,11 +8,11 @@ use Illuminate\Foundation\Http\FormRequest;
 class ProductFormRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * Determine whether the request is authorized.
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user() !== null;
     }
 
     /**

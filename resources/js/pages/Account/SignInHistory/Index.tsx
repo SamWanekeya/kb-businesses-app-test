@@ -33,7 +33,7 @@ export default function SignInHistory() {
         return searchTerm !== '' ? 1 : 0;
     };
 
-    const handleSearch = (e: React.FormEvent) => {
+    const handleSearch = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         applyFilters();
     };

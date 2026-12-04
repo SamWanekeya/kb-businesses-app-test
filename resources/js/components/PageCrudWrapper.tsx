@@ -84,7 +84,7 @@ export default function PageCrudWrapper({ config, title, url, buttons = [], brea
         );
     };
 
-    const handleSearch = (e: React.FormEvent) => {
+    const handleSearch = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         applyFilters();
     };

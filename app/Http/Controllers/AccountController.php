@@ -128,7 +128,7 @@ class AccountController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:accounts,email,NULL,id,created_by,' . createdBy(),
-            'phone' => 'nullable|string|max:255',
+            'phone' => 'nullable|regex:/^([0-9\s\-\+\(\)]*)$/|min:4|max:20',
             'website' => 'nullable|url|max:255',
             'account_type_id' => 'required|exists:account_types,id',
             'account_industry_id' => 'required|exists:account_industries,id',
@@ -267,7 +267,7 @@ class AccountController extends Controller
             $validated = $request->validate([
                 'name' => 'required|string|max:255',
                 'email' => 'required|email|max:255|unique:accounts,email,' . $accountId . ',id,created_by,' . createdBy(),
-                'phone' => 'nullable|string|max:255',
+                'phone' => 'nullable|regex:/^([0-9\s\-\+\(\)]*)$/|min:4|max:20',
                 'website' => 'nullable|url|max:255',
                 'account_type_id' => 'required|exists:account_types,id',
                 'account_industry_id' => 'required|exists:account_industries,id',

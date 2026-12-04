@@ -159,7 +159,7 @@ export default function RecaptchaSettings({ settings = {} }: RecaptchaSettingsPr
             description={translate('Protect authentication forms against automated abuse.')}
             action={
                 <Button type="submit" form="recaptcha-settings-form" size="lg" disabled={isSaving}>
-                    {isSaving ? translate('Saving...') : <>{translate('Save')}</>}
+                    {isSaving ? translate('Saving...') : <>{translate('Save changes')}</>}
                 </Button>
             }
         >

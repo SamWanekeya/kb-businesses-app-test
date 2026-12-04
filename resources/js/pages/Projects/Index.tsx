@@ -123,7 +123,7 @@ export default function Projects() {
         router.get(route('projects.index'), baseParams(), { preserveState: true, preserveScroll: true });
     };
 
-    const handleSearch = (e: React.FormEvent) => {
+    const handleSearch = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         applyFilters();
     };

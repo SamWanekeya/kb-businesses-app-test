@@ -1,5 +1,6 @@
 import QRCodeComponent from '@components/QRCodeComponent';
-import { useBrand } from '@contexts/BrandContext';
+import kakbimaLogoDark from '@images/logos/kakbima_logo_dark.png';
+import { resolveImageUrl } from '@utils/Helpers/Url';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -16,7 +17,7 @@ interface Template8Props {
 
 export default function Template8({ invoice, items, taxesData, settings, color, qr_invoice, qrCodeSvg, styles: externalStyles }: Template8Props) {
     const { t: translate } = useTranslation();
-    const { logoDark } = useBrand();
+
     const fontColor =
         color === 'ffffff' || color === 'fbdd03' || color === 'c1d82f' || color === '46de98' || color === '40c7d0' || color === 'fac168'
             ? '#000000'
@@ -56,9 +57,11 @@ export default function Template8({ invoice, items, taxesData, settings, color, 
                     <tbody>
                         <tr>
                             <td style={{ padding: '0', verticalAlign: 'middle' }}>
-                                {logoDark && (
-                                    <img src={settings.invoiceLogo || logoDark} style={{ maxWidth: '150px', maxHeight: '150px' }} alt="Logo" />
-                                )}
+                                <img
+                                    src={settings.invoice_logo ?? settings.logo_dark ?? resolveImageUrl(kakbimaLogoDark)}
+                                    style={{ maxWidth: '150px', maxHeight: '150px' }}
+                                    alt="Logo"
+                                />
                             </td>
                             <td style={{ padding: '0', verticalAlign: 'middle', textAlign: 'right' }}>
                                 <h3

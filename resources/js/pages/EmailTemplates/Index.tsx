@@ -20,7 +20,7 @@ export default function EmailTemplatesIndex() {
         setPageInitialState(false);
     }, [searchTerm]);
 
-    const handleSearch = (e: React.FormEvent) => {
+    const handleSearch = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         applyFilters();
     };

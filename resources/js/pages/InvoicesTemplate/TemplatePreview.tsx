@@ -97,14 +97,14 @@ export default function TemplatePreview() {
                                     <td>
                                         <strong>From:</strong>
                                         <p style={{ margin: '10px 0 0 0' }}>
-                                            {settings?.organizationName || 'Your Organization'}
+                                            {settings?.organization_name || ''}
                                             <br />
-                                            {settings?.organizationAddress || '123 Business St'}
+                                            {settings?.organization_address || ''}
                                             <br />
-                                            {settings?.organizationCity || 'City'}, {settings?.organizationState || 'State'}{' '}
-                                            {settings?.organizationZipcode || '12345'}
+                                            {settings?.organization_city || ''}, {settings?.organization_state || ''}{' '}
+                                            {settings?.organization_zipcode || ''}
                                             <br />
-                                            {settings?.organizationCountry || 'Country'}
+                                            {settings?.organization_country || ''}
                                         </p>
                                     </td>
                                     <td className="text-right">

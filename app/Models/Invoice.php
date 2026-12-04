@@ -122,7 +122,7 @@ class Invoice extends BaseModel
 
     public function getInvoiceTemplate()
     {
-        return (int)getSetting('invoiceTemplate', 1, $this->created_by);
+        return (int)getSetting('invoice_template', 1, $this->created_by);
     }
 
     public function assignedUser(): BelongsTo

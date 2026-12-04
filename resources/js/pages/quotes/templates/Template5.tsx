@@ -1,5 +1,6 @@
 import QRCodeComponent from '@components/QRCodeComponent';
-import { useBrand } from '@contexts/BrandContext';
+import kakbimaLogoDark from '@images/logos/kakbima_logo_dark.png';
+import { resolveImageUrl } from '@utils/Helpers/Url';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -16,7 +17,7 @@ interface Template5Props {
 
 export default function Template5({ quote, items, taxesData, settings, color, qr_invoice, qrCodeSvg, styles: externalStyles }: Template5Props) {
     const { t: translate } = useTranslation();
-    const { logoDark } = useBrand();
+
     const fontColor =
         color === 'ffffff' || color === 'fbdd03' || color === 'c1d82f' || color === '46de98' || color === '40c7d0' || color === 'fac168'
             ? '#000000'
@@ -94,9 +95,11 @@ export default function Template5({ quote, items, taxesData, settings, color, qr
                                 </table>
                             </td>
                             <td style={{ padding: '15px 30px', verticalAlign: 'top', textAlign: 'right' }}>
-                                {logoDark && (
-                                    <img src={settings.quoteLogo || logoDark} style={{ maxWidth: '150px', maxHeight: '150px' }} alt="Logo" />
-                                )}
+                                <img
+                                    src={settings.quote_logo ?? settings.logo_dark ?? resolveImageUrl(kakbimaLogoDark)}
+                                    style={{ maxWidth: '150px', maxHeight: '150px' }}
+                                    alt="Logo"
+                                />
                                 <br />
                                 <strong>{translate('From')}:</strong>
                                 <p style={{ margin: '0', lineHeight: '1.5' }}>
@@ -316,13 +319,13 @@ export default function Template5({ quote, items, taxesData, settings, color, qr
                                 {translate('Total')}
                             </td>
                             <td style={{ padding: '0.75rem', textAlign: 'left', borderTop: `1px solid ${borderColor}` }}>
-                                {quote.totalQuantity || 0}
+                                {quote.total_quantity || 0}
                             </td>
                             <td style={{ padding: '0.75rem', textAlign: 'left', borderTop: `1px solid ${borderColor}` }}>
-                                {formatCurrency(quote.totalRate || 0)}
+                                {formatCurrency(quote.total_rate || 0)}
                             </td>
                             <td style={{ padding: '0.75rem', textAlign: 'left', borderTop: `1px solid ${borderColor}` }}>
-                                {formatCurrency(quote.totalTaxPrice || 0)}
+                                {formatCurrency(quote.total_tax_price || 0)}
                             </td>
                             <td style={{ padding: '0.75rem', textAlign: 'left', borderTop: `1px solid ${borderColor}` }}>
                                 {quote.discount_apply === 1 ? formatCurrency(quote.totalDiscount || 0) : '-'}

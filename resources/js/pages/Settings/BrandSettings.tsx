@@ -142,7 +142,7 @@ function normalizeValidationErrors(validationErrors: ServerValidationErrors): Fo
  * - Theme options can be extended through `THEME_OPTIONS`.
  */
 export default function BrandSettings() {
-    const { auth, userSettings, globalSettings } = usePage().props;
+    const { auth, globalSettings } = usePage().props;
     const userType = auth?.user?.type;
 
     const { t: translate } = useTranslation();
@@ -217,7 +217,7 @@ export default function BrandSettings() {
     );
 
     const initialSettings = useMemo<BrandSettings>(() => {
-        const settings = userSettings || globalSettings || {};
+        const settings = globalSettings || {};
 
         return {
             logo_light: settings.logo_light || '',
@@ -230,7 +230,7 @@ export default function BrandSettings() {
             organization_email: settings.organization_email || '',
             organization_physical_address: settings.organization_physical_address || '',
         };
-    }, [userSettings, globalSettings]);
+    }, [globalSettings]);
 
     const [form, setForm] = useState<BrandSettings>(initialSettings);
     const [saving, setSaving] = useState(false);
@@ -406,6 +406,7 @@ export default function BrandSettings() {
                 preserveScroll: true,
 
                 onSuccess: () => {
+                    toast.dismiss(toastId);
                     setErrors({});
                     theme.setMode(form.theme_mode, true);
                 },
@@ -452,7 +453,7 @@ export default function BrandSettings() {
                     )}
 
                     <Button size="lg" onClick={save} disabled={saving} aria-busy={saving}>
-                        {saving ? translate('Saving...') : translate('Save')}
+                        {saving ? translate('Saving...') : translate('Save changes')}
                     </Button>
                 </div>
             }

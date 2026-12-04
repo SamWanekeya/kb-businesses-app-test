@@ -1,317 +1,112 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
-use App\Models\PaymentSetting;
+use App\Http\Requests\Settings\UpdatePaymentSettingsRequest;
 use App\Models\User;
-use Exception;
-use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
+use App\Services\Settings\PaymentSettingsService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
+use Psr\Log\LoggerInterface;
+use Throwable;
 
-class PaymentSettingController extends Controller
+final class PaymentSettingController extends Controller
 {
-    public function index()
-    {
-        $paymentSettings = getPaymentSettings();
+    public function __construct(
+        private readonly PaymentSettingsService $paymentSettings,
+        private readonly LoggerInterface        $logger,
+    ) {
+    }
 
+    /**
+     * Render the payment settings page.
+     *
+     * Existing Inertia props are preserved for frontend compatibility.
+     */
+    public function index(): InertiaResponse
+    {
         return Inertia::render('Settings/Index', [
-            'paymentSettings' => $paymentSettings,
+            'paymentSettings' => getPaymentSettings(),
         ]);
     }
 
-    public function getPaymentMethods()
+    /**
+     * Return payment configuration safe for frontend consumption.
+     *
+     * Secret credentials must never be included in this response.
+     */
+    public function getPaymentMethods(): JsonResponse
     {
-        $superAdminId = User::where('type', 'super_admin')?->first()?->id;
+        $superAdminId = User::query()
+            ->where('type', 'super_admin')
+            ->orderBy('id')
+            ->value('id');
 
-        if (!$superAdminId) {
+        if ($superAdminId === null) {
             return response()->json([]);
         }
 
-        $paymentSettings = getPaymentSettings($superAdminId);
+        $settings = getPaymentSettings($superAdminId);
 
-        // Filter out sensitive credentials and only return safe configuration
-        $safeSettings = $this->filterSensitiveData($paymentSettings);
+        $safeSettings = $this->paymentSettings
+            ->filterSensitiveData($settings);
 
-        // Add default currency to payment settings
-        $settings = settings($superAdminId);
-        $safeSettings['default_currency'] = $settings['default_currency'] ?? 'usd';
+        $applicationSettings = settings($superAdminId);
+
+        $safeSettings['default_currency'] =
+            $applicationSettings['default_currency'] ?? 'USD';
 
         return response()->json($safeSettings);
     }
 
-    private function filterSensitiveData(array $settings): array
-    {
-        $safeSettings = [];
-
-        $enabledKeys = [
-            'is_manual_payment_mode_enabled', 'is_bank_payment_mode_enabled', 'is_paystack_payment_mode_enabled',
-        ];
-        $modeKeys = [];
-        $frontendKeys = ['paystack_public_key', 'bank_details'];
-        //        $enabledKeys = [
-        //            'is_manual_payment_mode_enabled', 'is_bank_payment_mode_enabled', 'is_stripe_payment_mode_enabled', 'is_paypal_payment_mode_enabled',
-        //            'is_razorpay_payment_mode_enabled', 'is_mercadopago_payment_mode_enabled', 'is_paystack_payment_mode_enabled', 'is_flutterwave_payment_mode_enabled',
-        //            'is_paytabs_payment_mode_enabled', 'is_skrill_payment_mode_enabled', 'is_coingate_payment_mode_enabled', 'is_payfast_payment_mode_enabled',
-        //            'is_tap_payment_mode_enabled', 'is_xendit_payment_mode_enabled', 'is_paytr_payment_mode_enabled', 'is_mollie_payment_mode_enabled',
-        //            'is_toyyibpay_payment_mode_enabled', 'is_benefit_payment_mode_enabled', 'is_iyzipay_payment_mode_enabled', 'is_aamarpay_payment_mode_enabled', 'is_midtrans_payment_mode_enabled', 'is_yookassa_payment_mode_enabled',
-        //            'is_nepalste_payment_mode_enabled', 'is_paiement_payment_mode_enabled', 'is_cinetpay_payment_mode_enabled', 'is_payhere_payment_mode_enabled',
-        //            'is_fedapay_payment_mode_enabled', 'is_authorizenet_payment_mode_enabled', 'is_khalti_payment_mode_enabled', 'is_easebuzz_payment_mode_enabled',
-        //            'is_ozow_payment_mode_enabled', 'is_cashfree_payment_mode_enabled'
-        //        ];
-
-        //        $modeKeys = [
-        //            'paypal_mode', 'mercadopago_mode', 'paytabs_mode', 'coingate_mode', 'payfast_mode',
-        //            'benefit_mode', 'iyzipay_mode', 'midtrans_mode', 'nepalste_mode', 'payhere_mode',
-        //            'fedapay_mode', 'authorizenet_mode', 'ozow_mode', 'cashfree_mode'
-        //        ];
-
-        //        $frontendKeys = [
-        //            'stripe_key', 'razorpay_key', 'paystack_public_key', 'flutterwave_public_key',
-        //            'khalti_public_key', 'cashfree_public_key', 'iyzipay_public_key', 'benefit_public_key',
-        //            'fedapay_public_key', 'nepalste_public_key', 'paypal_client_id', 'toyyibpay_category_code',
-        //            'aamarpay_store_id', 'authorizenet_merchant_id', 'cinetpay_site_id', 'easebuzz_merchant_key',
-        //            'ozow_site_key', 'paiement_merchant_id', 'payhere_merchant_id', 'paytr_merchant_id',
-        //            'skrill_merchant_id', 'yookassa_shop_id', 'bank_details','tap_secret_key', 'xendit_api_key',
-        //            'midtrans_secret_key'
-        //        ];
-
-        foreach (array_merge($enabledKeys, $modeKeys, $frontendKeys) as $key) {
-            if (isset($settings[$key])) {
-                $safeSettings[$key] = $settings[$key];
-            }
-        }
-
-        return $safeSettings;
-    }
-
-    public function store(Request $request)
-    {
+    /**
+     * Save payment gateway configuration.
+     *
+     * The Form Request handles authorization and input validation.
+     * The service validates enabled gateway configurations and persists
+     * the resulting settings. Internal failures are logged without
+     * exposing exception details to the user.
+     */
+    public function store(
+        UpdatePaymentSettingsRequest $request,
+    ): RedirectResponse {
         try {
-            $validatedData = $request->validate([
-//                'stripe_key' => 'nullable|string',
-//                'stripe_secret' => 'nullable|string',
-//                'paypal_client_id' => 'nullable|string',
-//                'paypal_secret_key' => 'nullable|string',
-//                'paypal_mode' => 'in:sandbox,live',
-                'bank_details' => 'nullable|string',
-//                'razorpay_key' => 'nullable|string',
-//                'razorpay_secret' => 'nullable|string',
-//                'mercadopago_mode' => 'in:sandbox,live',
-//                'mercadopago_access_token' => 'nullable|string',
-                'paystack_public_key' => 'nullable|string',
-                'paystack_secret_key' => 'nullable|string',
-//                'flutterwave_public_key' => 'nullable|string',
-//                'flutterwave_secret_key' => 'nullable|string',
-//                'paytabs_profile_id' => 'nullable|string',
-//                'paytabs_server_key' => 'nullable|string',
-//                'paytabs_region' => 'nullable|string',
-//                'paytabs_mode' => 'in:sandbox,live',
-//                'skrill_merchant_id' => 'nullable|string',
-//                'skrill_secret_word' => 'nullable|string',
-//                'coingate_api_token' => 'nullable|string',
-//                'coingate_mode' => 'in:sandbox,live',
-//                'payfast_merchant_id' => 'nullable|string',
-//                'payfast_merchant_key' => 'nullable|string',
-//                'payfast_passphrase' => 'nullable|string',
-//                'payfast_mode' => 'in:sandbox,live',
-//                'tap_secret_key' => 'nullable|string',
-//                'xendit_api_key' => 'nullable|string',
-//                'paytr_merchant_id' => 'nullable|string',
-//                'paytr_merchant_key' => 'nullable|string',
-//                'paytr_merchant_salt' => 'nullable|string',
-//                'mollie_api_key' => 'nullable|string',
-//                'toyyibpay_category_code' => 'nullable|string',
-//                'toyyibpay_secret_key' => 'nullable|string',
-//                'benefit_mode' => 'in:sandbox,live',
-//                'benefit_secret_key' => 'nullable|string',
-//                'benefit_public_key' => 'nullable|string',
-//                'iyzipay_mode' => 'in:sandbox,live',
-//                'iyzipay_secret_key' => 'nullable|string',
-//                'iyzipay_public_key' => 'nullable|string',
-//                'aamarpay_store_id' => 'nullable|string',
-//                'aamarpay_signature' => 'nullable|string',
-//                'midtrans_mode' => 'in:sandbox,live',
-//                'midtrans_secret_key' => 'nullable|string',
-//                'yookassa_shop_id' => 'nullable|string',
-//                'yookassa_secret_key' => 'nullable|string',
-//                'nepalste_mode' => 'in:sandbox,live',
-//                'nepalste_secret_key' => 'nullable|string',
-//                'nepalste_public_key' => 'nullable|string',
-//                'paiement_merchant_id' => 'nullable|string',
-//                'cinetpay_site_id' => 'nullable|string',
-//                'cinetpay_api_key' => 'nullable|string',
-//                'cinetpay_secret_key' => 'nullable|string',
-//                'payhere_mode' => 'in:sandbox,live',
-//                'payhere_merchant_id' => 'nullable|string',
-//                'payhere_merchant_secret' => 'nullable|string',
-//                'payhere_app_id' => 'nullable|string',
-//                'payhere_app_secret' => 'nullable|string',
-//                'fedapay_mode' => 'in:sandbox,live',
-//                'fedapay_secret_key' => 'nullable|string',
-//                'fedapay_public_key' => 'nullable|string',
-//                'authorizenet_mode' => 'in:sandbox,live',
-//                'authorizenet_merchant_id' => 'nullable|string',
-//                'authorizenet_transaction_key' => 'nullable|string',
-//                'khalti_secret_key' => 'nullable|string',
-//                'khalti_public_key' => 'nullable|string',
-//                'easebuzz_merchant_key' => 'nullable|string',
-//                'easebuzz_salt_key' => 'nullable|string',
-//                'easebuzz_environment' => 'nullable|string',
-//                'ozow_mode' => 'in:sandbox,live',
-//                'ozow_site_key' => 'nullable|string',
-//                'ozow_private_key' => 'nullable|string',
-//                'ozow_api_key' => 'nullable|string',
-//                'cashfree_mode' => 'in:sandbox,live',
-//                'cashfree_secret_key' => 'nullable|string',
-//                'cashfree_public_key' => 'nullable|string',
+            $this->paymentSettings->update(
+                $request->validated(),
+                $request->all(),
+            );
+
+            return back()->with(
+                'success',
+                __('Payment settings saved successfully.'),
+            );
+        } catch (Throwable $exception) {
+            $this->logger->error(
+                'Failed to save payment settings.',
+                [
+                    'exception' => $exception,
+                    'user_id' => $request->user()?->getAuthIdentifier(),
+                ],
+            );
+
+            return back()->withErrors([
+                'error' => __(
+                    'Failed to save payment settings. Please try again.',
+                ),
             ]);
-
-            $settings = $this->preparePaymentSettings($request, $validatedData);
-            $this->validateEnabledPaymentMethods($request, $validatedData);
-            $this->savePaymentSettings($settings);
-
-            return back()->with('success', __('Payment settings saved successfully.'));
-        } catch (ValidationException $e) {
-            return back()->withErrors($e->errors());
-        } catch (Exception $e) {
-            return back()->withErrors(['error' => __('Failed to save payment settings: :message', ['message' => $e->getMessage()])]);
         }
     }
 
-    private function preparePaymentSettings(Request $request, array $validatedData): array
+    /**
+     * Return the currently enabled payment methods.
+     */
+    public function getEnabledMethods(): JsonResponse
     {
-        return [
-            'is_manual_payment_mode_enabled' => $request->boolean('is_manual_payment_mode_enabled'),
-            'is_bank_payment_mode_enabled' => $request->boolean('is_bank_payment_mode_enabled'),
-//            'is_stripe_payment_mode_enabled' => $request->boolean('is_stripe_payment_mode_enabled'),
-//            'is_paypal_payment_mode_enabled' => $request->boolean('is_paypal_payment_mode_enabled'),
-//            'is_razorpay_payment_mode_enabled' => $request->boolean('is_razorpay_payment_mode_enabled'),
-//            'is_mercadopago_payment_mode_enabled' => $request->boolean('is_mercadopago_payment_mode_enabled'),
-            'is_paystack_payment_mode_enabled' => $request->boolean('is_paystack_payment_mode_enabled'),
-//            'is_flutterwave_payment_mode_enabled' => $request->boolean('is_flutterwave_payment_mode_enabled'),
-//            'is_paytabs_payment_mode_enabled' => $request->boolean('is_paytabs_payment_mode_enabled'),
-//            'is_skrill_payment_mode_enabled' => $request->boolean('is_skrill_payment_mode_enabled'),
-//            'is_coingate_payment_mode_enabled' => $request->boolean('is_coingate_payment_mode_enabled'),
-//            'is_payfast_payment_mode_enabled' => $request->boolean('is_payfast_payment_mode_enabled'),
-//            'is_tap_payment_mode_enabled' => $request->boolean('is_tap_payment_mode_enabled'),
-//            'is_xendit_payment_mode_enabled' => $request->boolean('is_xendit_payment_mode_enabled'),
-//            'is_paytr_payment_mode_enabled' => $request->boolean('is_paytr_payment_mode_enabled'),
-//            'is_mollie_payment_mode_enabled' => $request->boolean('is_mollie_payment_mode_enabled'),
-//            'is_toyyibpay_payment_mode_enabled' => $request->boolean('is_toyyibpay_payment_mode_enabled'),
-//            'is_benefit_payment_mode_enabled' => $request->boolean('is_benefit_payment_mode_enabled'),
-//            'is_iyzipay_payment_mode_enabled' => $request->boolean('is_iyzipay_payment_mode_enabled'),
-//            'is_aamarpay_payment_mode_enabled' => $request->boolean('is_aamarpay_payment_mode_enabled'),
-//            'is_midtrans_payment_mode_enabled' => $request->boolean('is_midtrans_payment_mode_enabled'),
-//            'is_yookassa_payment_mode_enabled' => $request->boolean('is_yookassa_payment_mode_enabled'),
-//            'is_nepalste_payment_mode_enabled' => $request->boolean('is_nepalste_payment_mode_enabled'),
-//            'is_paiement_payment_mode_enabled' => $request->boolean('is_paiement_payment_mode_enabled'),
-//            'is_cinetpay_payment_mode_enabled' => $request->boolean('is_cinetpay_payment_mode_enabled'),
-//            'is_payhere_payment_mode_enabled' => $request->boolean('is_payhere_payment_mode_enabled'),
-//            'is_fedapay_payment_mode_enabled' => $request->boolean('is_fedapay_payment_mode_enabled'),
-//            'is_authorizenet_payment_mode_enabled' => $request->boolean('is_authorizenet_payment_mode_enabled'),
-//            'is_khalti_payment_mode_enabled' => $request->boolean('is_khalti_payment_mode_enabled'),
-//            'is_easebuzz_payment_mode_enabled' => $request->boolean('is_easebuzz_payment_mode_enabled'),
-//            'is_ozow_payment_mode_enabled' => $request->boolean('is_ozow_payment_mode_enabled'),
-//            'is_cashfree_payment_mode_enabled' => $request->boolean('is_cashfree_payment_mode_enabled'),
-//            'paypal_mode' => $validatedData['paypal_mode'] ?? 'sandbox',
-//            'mercadopago_mode' => $validatedData['mercadopago_mode'] ?? 'sandbox',
-            'bank_details' => $validatedData['bank_details'],
-//            'stripe_key' => $validatedData['stripe_key'],
-//            'stripe_secret' => $validatedData['stripe_secret'],
-//            'paypal_client_id' => $validatedData['paypal_client_id'],
-//            'paypal_secret_key' => $validatedData['paypal_secret_key'],
-//            'razorpay_key' => $validatedData['razorpay_key'],
-//            'razorpay_secret' => $validatedData['razorpay_secret'],
-//            'mercadopago_access_token' => $validatedData['mercadopago_access_token'],
-            'paystack_public_key' => $validatedData['paystack_public_key'],
-            'paystack_secret_key' => $validatedData['paystack_secret_key'],
-//            'flutterwave_public_key' => $validatedData['flutterwave_public_key'],
-//            'flutterwave_secret_key' => $validatedData['flutterwave_secret_key'],
-//            'paytabs_profile_id' => $validatedData['paytabs_profile_id'],
-//            'paytabs_server_key' => $validatedData['paytabs_server_key'],
-//            'paytabs_region' => $validatedData['paytabs_region'],
-//            'paytabs_mode' => $validatedData['paytabs_mode'] ?? 'sandbox',
-//            'skrill_merchant_id' => $validatedData['skrill_merchant_id'],
-//            'skrill_secret_word' => $validatedData['skrill_secret_word'],
-//            'coingate_api_token' => $validatedData['coingate_api_token'],
-//            'coingate_mode' => $validatedData['coingate_mode'] ?? 'sandbox',
-//            'payfast_merchant_id' => $validatedData['payfast_merchant_id'],
-//            'payfast_merchant_key' => $validatedData['payfast_merchant_key'],
-//            'payfast_passphrase' => $validatedData['payfast_passphrase'],
-//            'payfast_mode' => $validatedData['payfast_mode'] ?? 'sandbox',
-//            'tap_secret_key' => $validatedData['tap_secret_key'],
-//            'xendit_api_key' => $validatedData['xendit_api_key'],
-//            'paytr_merchant_id' => $validatedData['paytr_merchant_id'],
-//            'paytr_merchant_key' => $validatedData['paytr_merchant_key'],
-//            'paytr_merchant_salt' => $validatedData['paytr_merchant_salt'],
-//            'mollie_api_key' => $validatedData['mollie_api_key'],
-//            'toyyibpay_category_code' => $validatedData['toyyibpay_category_code'],
-//            'toyyibpay_secret_key' => $validatedData['toyyibpay_secret_key'],
-//            'benefit_mode' => $validatedData['benefit_mode'] ?? 'sandbox',
-//            'benefit_secret_key' => $validatedData['benefit_secret_key'],
-//            'benefit_public_key' => $validatedData['benefit_public_key'],
-//            'iyzipay_mode' => $validatedData['iyzipay_mode'] ?? 'sandbox',
-//            'iyzipay_secret_key' => $validatedData['iyzipay_secret_key'],
-//            'iyzipay_public_key' => $validatedData['iyzipay_public_key'],
-//            'aamarpay_store_id' => $validatedData['aamarpay_store_id'],
-//            'aamarpay_signature' => $validatedData['aamarpay_signature'],
-//            'midtrans_mode' => $validatedData['midtrans_mode'] ?? 'sandbox',
-//            'midtrans_secret_key' => $validatedData['midtrans_secret_key'],
-//            'yookassa_shop_id' => $validatedData['yookassa_shop_id'],
-//            'yookassa_secret_key' => $validatedData['yookassa_secret_key'],
-//            'nepalste_mode' => $validatedData['nepalste_mode'] ?? 'sandbox',
-//            'nepalste_secret_key' => $validatedData['nepalste_secret_key'],
-//            'nepalste_public_key' => $validatedData['nepalste_public_key'],
-//            'paiement_merchant_id' => $validatedData['paiement_merchant_id'],
-//            'cinetpay_site_id' => $validatedData['cinetpay_site_id'],
-//            'cinetpay_api_key' => $validatedData['cinetpay_api_key'],
-//            'cinetpay_secret_key' => $validatedData['cinetpay_secret_key'],
-//            'payhere_mode' => $validatedData['payhere_mode'] ?? 'sandbox',
-//            'payhere_merchant_id' => $validatedData['payhere_merchant_id'],
-//            'payhere_merchant_secret' => $validatedData['payhere_merchant_secret'],
-//            'payhere_app_id' => $validatedData['payhere_app_id'],
-//            'payhere_app_secret' => $validatedData['payhere_app_secret'],
-//            'fedapay_mode' => $validatedData['fedapay_mode'] ?? 'sandbox',
-//            'fedapay_secret_key' => $validatedData['fedapay_secret_key'],
-//            'fedapay_public_key' => $validatedData['fedapay_public_key'],
-//            'authorizenet_mode' => $validatedData['authorizenet_mode'] ?? 'sandbox',
-//            'authorizenet_merchant_id' => $validatedData['authorizenet_merchant_id'],
-//            'authorizenet_transaction_key' => $validatedData['authorizenet_transaction_key'],
-//            'khalti_secret_key' => $validatedData['khalti_secret_key'],
-//            'khalti_public_key' => $validatedData['khalti_public_key'],
-//            'easebuzz_merchant_key' => $validatedData['easebuzz_merchant_key'],
-//            'easebuzz_salt_key' => $validatedData['easebuzz_salt_key'],
-//            'easebuzz_environment' => $validatedData['easebuzz_environment'],
-//            'ozow_mode' => $validatedData['ozow_mode'] ?? 'sandbox',
-//            'ozow_site_key' => $validatedData['ozow_site_key'],
-//            'ozow_private_key' => $validatedData['ozow_private_key'],
-//            'ozow_api_key' => $validatedData['ozow_api_key'],
-//            'cashfree_mode' => $validatedData['cashfree_mode'] ?? 'sandbox',
-//            'cashfree_secret_key' => $validatedData['cashfree_secret_key'],
-//            'cashfree_public_key' => $validatedData['cashfree_public_key'],
-        ];
-    }
-
-    private function validateEnabledPaymentMethods(Request $request, array $validatedData): void
-    {
-        // Validation logic here
-    }
-
-    private function savePaymentSettings(array $settings): void
-    {
-        $userId = auth()?->id();
-
-        foreach ($settings as $key => $value) {
-            PaymentSetting::updateOrCreateSetting($userId, $key, $value);
-        }
-    }
-
-    public function getEnabledMethods()
-    {
-        $enabledMethods = getEnabledPaymentMethods();
-
-        return response()->json($enabledMethods);
+        return response()->json(getEnabledPaymentMethods());
     }
 }

@@ -88,7 +88,7 @@ export default function AccountCreate() {
         { name: 'billing_country', label: translate('Country') },
     ];
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         const clientErrors: Record<string, string> = {};
         requiredFields.forEach(({ name, label }) => {

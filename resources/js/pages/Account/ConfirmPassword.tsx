@@ -114,13 +114,8 @@ export default function ConfirmPassword() {
                         onValidate={handlePasswordValidate}
                         aria-invalid={passwordError !== null}
                         aria-describedby={passwordError ? 'password-error' : undefined}
+                        error={passwordError.password}
                     />
-
-                    {passwordError && (
-                        <p id="password-error" role="alert" className="text-sm text-red-600 dark:text-red-400">
-                            {passwordError}
-                        </p>
-                    )}
                 </div>
 
                 <AccountButton type="submit" processing={processing} disabled={isSubmitDisabled}>

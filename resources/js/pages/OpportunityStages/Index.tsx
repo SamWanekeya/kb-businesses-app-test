@@ -143,7 +143,7 @@ export default function OpportunityStages() {
         }
     };
 
-    const handleFormSubmit = (e: React.FormEvent) => {
+    const handleFormSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         setFormErrors({});
 

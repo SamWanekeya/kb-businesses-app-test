@@ -184,7 +184,7 @@ export default function CrudFormModal({
         }
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         // Process form data before validation

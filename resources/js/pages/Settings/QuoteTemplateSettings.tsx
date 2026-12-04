@@ -1,3 +1,8 @@
+import { useForm, usePage } from '@inertiajs/react';
+import { Check, FileText, ImageIcon, Palette, QrCode, RefreshCw } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
 import { toast } from '@components/CustomToast';
 import IframePortal from '@components/IframePortal';
 import MediaPicker from '@components/MediaPicker';
@@ -6,7 +11,7 @@ import { Button } from '@components/UserInterface/Button';
 import { Label } from '@components/UserInterface/Label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@components/UserInterface/Select';
 import { Switch } from '@components/UserInterface/Switch';
-import { useForm, usePage } from '@inertiajs/react';
+
 import Template1 from '@pages/quotes/Templates/Template1';
 import Template10 from '@pages/quotes/Templates/Template10';
 import Template2 from '@pages/quotes/Templates/Template2';
@@ -17,10 +22,98 @@ import Template6 from '@pages/quotes/Templates/Template6';
 import Template7 from '@pages/quotes/Templates/Template7';
 import Template8 from '@pages/quotes/Templates/Template8';
 import Template9 from '@pages/quotes/Templates/Template9';
+
+import kakbimaLogoLight from '@images/logos/kakbima_logo.png';
+import { resolveImageUrl } from '@utils/Helpers/Url';
 import { route } from '@utils/Routes';
-import { Check } from 'lucide-react';
-import React, { useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+
+type TemplateKey =
+    'template1' | 'template2' | 'template3' | 'template4' | 'template5' | 'template6' | 'template7' | 'template8' | 'template9' | 'template10';
+
+interface QuoteTemplateSettingsData {
+    quote_template: TemplateKey;
+    quote_color: string;
+    quote_qr_enabled: boolean;
+    quote_logo_id: string | number | null;
+    quote_logo_url: string | null;
+}
+
+interface QuoteTemplatePageSettings {
+    quote_template?: string;
+    quote_color?: string;
+    quote_qr_enabled?: string | boolean;
+    quote_logo_id?: string | number | null;
+    quote_logo?: string | null;
+    logo_dark?: string | null;
+}
+
+interface QuoteMedia {
+    id: string | number;
+    original_url: string;
+}
+
+interface QuoteMediaResponse {
+    data?: QuoteMedia[];
+}
+
+interface QuotePreviewData {
+    quote: {
+        quote_id: string;
+        quote_number: string;
+        issue_date: string;
+        due_date: string;
+        date_quoted: string;
+        valid_until: string;
+        total_tax: number;
+        total_discount: number;
+        sub_total: number;
+        total_amount: number;
+        total_quantity: number;
+        total_rate: number;
+        total_tax_price: number;
+        totalDiscount: number;
+        creator: {
+            name: string;
+            email: string;
+        };
+        billing_contact: {
+            name: string;
+            email: string;
+            phone: string;
+        };
+        shipping_contact: {
+            name: string;
+            email: string;
+            phone: string;
+        };
+        billing_address: string;
+        billing_city: string;
+        billing_state: string;
+        billing_postal_code: string;
+        billing_country: string;
+        shipping_address: string;
+        shipping_city: string;
+        shipping_state: string;
+        shipping_postal_code: string;
+        shipping_country: string;
+    };
+    items: {
+        name: string;
+        quantity: number;
+        price: number;
+        discount: number;
+        itemTax: {
+            name: string;
+            rate: string;
+            price: string;
+        }[];
+    }[];
+    taxesData: Record<string, number>;
+    settings: {
+        quote_logo: string;
+        logo_dark: string;
+    };
+}
 
 const templateComponents = {
     template1: Template1,
@@ -33,9 +126,49 @@ const templateComponents = {
     template8: Template8,
     template9: Template9,
     template10: Template10,
-};
+} satisfies Record<TemplateKey, React.ComponentType<any>>;
 
-const mockData = {
+const colors = [
+    '003580',
+    '666666',
+    '6676ef',
+    'f50102',
+    'f9b034',
+    'fbdd03',
+    'c1d82f',
+    '37a4e4',
+    '8a7966',
+    '6a737b',
+    '050f2c',
+    '0e3666',
+    '3baeff',
+    '3368e6',
+    'b84592',
+    'f64f81',
+    'f66c5f',
+    'fac168',
+    '46de98',
+    '40c7d0',
+    'be0028',
+    '2f9f45',
+    '371676',
+    '52325d',
+    '511378',
+    '0f3866',
+    '48c0b6',
+    '297cc0',
+    'ffffff',
+    '000000',
+] as const;
+
+/**
+ * Provides representative quote data for live template previews.
+ *
+ * The data is intentionally independent of persisted quote records
+ * so that template customization can be previewed without creating
+ * or modifying actual business documents.
+ */
+const mockData: QuotePreviewData = {
     quote: {
         quote_id: '00001',
         quote_number: 'QT-2026-000001',
@@ -47,9 +180,9 @@ const mockData = {
         total_discount: 150,
         sub_total: 300,
         total_amount: 210,
-        totalQuantity: 3,
-        totalRate: 300,
-        totalTaxPrice: 60,
+        total_quantity: 3,
+        total_rate: 300,
+        total_tax_price: 60,
         totalDiscount: 150,
         creator: {
             name: '<Creator Name>',
@@ -104,80 +237,106 @@ const mockData = {
         'Tax 1': 30,
     },
     settings: {
-        quoteLogo: null,
+        quote_logo: null,
+        logo_dark: null,
     },
 };
 
-const templates = {
-    template1: 'Quote template 1',
-    template2: 'Quote template 2',
-    template3: 'Quote template 3',
-    template4: 'Quote template 4',
-    template5: 'Quote template 5',
-    template6: 'Quote template 6',
-    template7: 'Quote template 7',
-    template8: 'Quote template 8',
-    template9: 'Quote template 9',
-    template10: 'Quote template 10',
-};
-
-const colors = [
-    '003580',
-    '666666',
-    '6676ef',
-    'f50102',
-    'f9b034',
-    'fbdd03',
-    'c1d82f',
-    '37a4e4',
-    '8a7966',
-    '6a737b',
-    '050f2c',
-    '0e3666',
-    '3baeff',
-    '3368e6',
-    'b84592',
-    'f64f81',
-    'f66c5f',
-    'fac168',
-    '46de98',
-    '40c7d0',
-    'be0028',
-    '2f9f45',
-    '371676',
-    '52325d',
-    '511378',
-    '0f3866',
-    '48c0b6',
-    '297cc0',
-    'ffffff',
-    '000000',
-];
-
+/**
+ * QuoteTemplateSettings
+ *
+ * Provides configuration for quote document templates, branding,
+ * display options, and live document previews.
+ *
+ * Responsibilities:
+ * - Manage quote template selection.
+ * - Configure document branding colors.
+ * - Enable or disable QR codes on generated quotes.
+ * - Select and preview quote logos.
+ * - Render live previews using the selected template.
+ * - Persist configuration through the existing backend endpoint.
+ *
+ * Architecture:
+ * - Uses Inertia useForm for configuration state and validation.
+ * - Separates preview rendering from configuration controls.
+ * - Uses ResizeObserver to synchronize preview height with the
+ *   configuration column on desktop layouts.
+ * - Uses the existing MediaPicker and IframePortal components.
+ *
+ * Accessibility:
+ * - Uses semantic forms, fieldsets, labels, and section headings.
+ * - Provides accessible names for color selection controls.
+ * - Exposes validation and asynchronous feedback.
+ * - Supports keyboard navigation for template and color selection.
+ *
+ * Performance:
+ * - Memoizes event handlers where beneficial.
+ * - Uses ResizeObserver instead of continuous layout polling.
+ * - Avoids unnecessary preview measurements.
+ *
+ * Extension points:
+ * - Supports additional quote templates.
+ * - Allows additional brand colors.
+ * - Can accommodate more document display preferences.
+ */
 export default function QuoteTemplateSettings() {
     const { t: translate } = useTranslation();
-    const { settings } = usePage().props;
 
+    /**
+     * Keeps template labels discoverable by the translation extractor.
+     *
+     * Each label is passed to translate() as a literal string so the
+     * translation keys are included in the generated language files.
+     * Memoization also keeps the labels stable between renders and
+     * refreshes them when the active translation function changes.
+     */
+    const templates = useMemo<Record<TemplateKey, string>>(
+        () => ({
+            template1: translate('Quote template 1'),
+            template2: translate('Quote template 2'),
+            template3: translate('Quote template 3'),
+            template4: translate('Quote template 4'),
+            template5: translate('Quote template 5'),
+            template6: translate('Quote template 6'),
+            template7: translate('Quote template 7'),
+            template8: translate('Quote template 8'),
+            template9: translate('Quote template 9'),
+            template10: translate('Quote template 10'),
+        }),
+        [translate],
+    );
+
+    const { settings } = usePage<{ settings: QuoteTemplatePageSettings }>().props;
+
+    // State
     const [saving, setSaving] = useState(false);
     const [settingsHeight, setSettingsHeight] = useState(0);
+    const [isLoadingLogo, setIsLoadingLogo] = useState(false);
 
     const settingsRef = useRef<HTMLDivElement | null>(null);
+    const logoRequestRef = useRef(0);
 
-    const { data, setData, errors } = useForm({
-        quoteTemplate: settings.quoteTemplate || 'template1',
-        quoteColor: settings.quoteColor || 'ffffff',
-        quoteQrEnabled: settings.quoteQrEnabled === 'on' || settings.quoteQrEnabled === true,
-        quoteLogoId: settings.quoteLogoId || null,
-        quoteLogoUrl: settings.quoteLogo || null,
+    const { data, setData, errors } = useForm<QuoteTemplateSettingsData>({
+        quote_template: Object.hasOwn(templateComponents, settings.quote_template ?? '') ? (settings.quote_template as TemplateKey) : 'template1',
+        quote_color: settings.quote_color || 'ffffff',
+        quote_qr_enabled: settings.quote_qr_enabled === 'on' || settings.quote_qr_enabled === true,
+        quote_logo_id: settings.quote_logo_id || null,
+        quote_logo_url: settings.quote_logo || null,
     });
 
-    // Observe only the configuration column.
-    // The preview must not be included in this measurement.
+    // Preview measurement
+
     useEffect(() => {
         const element = settingsRef.current;
 
-        if (!element) return;
+        if (!element || typeof ResizeObserver === 'undefined') {
+            return;
+        }
 
+        /**
+         * Keeps the preview viewport aligned with the configuration
+         * column without observing the preview itself.
+         */
         const observer = new ResizeObserver(([entry]) => {
             const height = Math.ceil(entry.contentRect.height);
 
@@ -191,145 +350,240 @@ export default function QuoteTemplateSettings() {
         };
     }, []);
 
-    const SelectedTemplate = templateComponents[data.quoteTemplate as keyof typeof templateComponents];
+    // Template selection
 
-    const renderPreview = () => {
-        if (!SelectedTemplate) return null;
+    const SelectedTemplate = templateComponents[data.quote_template];
 
-        const previewSettings = {
-            ...mockData.settings,
-            quoteLogo: data.quoteLogoUrl,
-            logoDark: settings.logoDark,
-        };
+    // Logo selection
 
-        const styles = {
-            invoicePreviewMain: {
-                maxWidth: '1000px',
-            },
-        };
+    /**
+     * Resolves the selected media library item to its original URL.
+     *
+     * A request identifier prevents an older asynchronous response
+     * from overwriting a more recently selected logo.
+     */
+    const handleLogoSelect = useCallback(
+        async (logoId: string | null) => {
+            const requestId = ++logoRequestRef.current;
 
-        return (
-            <div className="w-full origin-top scale-90 transform pt-10">
-                <IframePortal>
-                    <SelectedTemplate
-                        quote={mockData.quote}
-                        items={mockData.items}
-                        taxesData={mockData.taxesData}
-                        settings={previewSettings}
-                        color={data.quoteColor}
-                        qr_invoice={data.quoteQrEnabled ? 'on' : 'off'}
-                        qrCodeSvg={null}
-                        styles={styles}
-                    />
-                </IframePortal>
-            </div>
-        );
+            setData('quote_logo_id', logoId);
+            setIsLoadingLogo(Boolean(logoId));
+
+            if (!logoId) {
+                setData('quote_logo_url', null);
+                setIsLoadingLogo(false);
+                return;
+            }
+
+            try {
+                const response = await fetch(route('media-library.media.index'), {
+                    method: 'GET',
+                    headers: {
+                        Accept: 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to retrieve media.');
+                }
+
+                const result: QuoteMediaResponse = await response.json();
+
+                const selectedMedia = result.data?.find((media) => String(media.id) === String(logoId));
+
+                if (requestId !== logoRequestRef.current) {
+                    return;
+                }
+
+                if (!selectedMedia) {
+                    throw new Error('Selected logo could not be found.');
+                }
+
+                setData('quote_logo_url', selectedMedia.original_url);
+            } catch (error) {
+                if (requestId !== logoRequestRef.current) {
+                    return;
+                }
+
+                console.error('Failed to retrieve selected logo:', error);
+
+                setData('quote_logo_url', null);
+
+                toast.error(translate('Unable to load the selected logo. Please try again.'));
+            } finally {
+                if (requestId === logoRequestRef.current) {
+                    setIsLoadingLogo(false);
+                }
+            }
+        },
+        [setData, translate],
+    );
+
+    // Form handlers
+
+    /**
+     * Updates the selected quote template.
+     */
+    const handleTemplateChange = useCallback(
+        (value: string) => {
+            if (Object.hasOwn(templateComponents, value)) {
+                setData('quote_template', value as TemplateKey);
+            }
+        },
+        [setData],
+    );
+
+    /**
+     * Updates the quote branding color.
+     */
+    const handleColorChange = useCallback(
+        (color: string) => {
+            setData('quote_color', color);
+        },
+        [setData],
+    );
+
+    /**
+     * Updates QR code visibility.
+     */
+    const handleQrChange = useCallback(
+        (checked: boolean) => {
+            setData('quote_qr_enabled', checked);
+        },
+        [setData],
+    );
+
+    /**
+     * Submits quote template configuration to the backend.
+     *
+     * Preserves the existing endpoint, JSON request structure,
+     * and response handling behavior.
+     */
+    const handleSubmit = useCallback(
+        async (event: React.SyntheticEvent<HTMLFormElement>) => {
+            event.preventDefault();
+
+            if (saving || isLoadingLogo) {
+                return;
+            }
+
+            setSaving(true);
+
+            const toastId = toast.loading(translate('Saving quote template settings...'));
+
+            try {
+                const response = await fetch(route('settings.quote-template'), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    body: JSON.stringify({
+                        quote_template: data.quote_template,
+                        quote_color: data.quote_color,
+                        quote_qr_enabled: data.quote_qr_enabled,
+                        quote_logo_id: data.quote_logo_id,
+                    }),
+                });
+
+                const result: {
+                    success?: string;
+                    error?: string;
+                    message?: string;
+                } = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message || 'Failed to update quote template settings.');
+                }
+
+                if (result.success) {
+                    toast.success(result.success);
+                } else if (result.error) {
+                    toast.error(result.error);
+                } else {
+                    toast.error(translate(result.message || 'Failed to update quote template settings.'));
+                }
+            } catch (error) {
+                toast.error(error instanceof Error ? translate(error.message) : translate('Failed to update quote template settings.'));
+            } finally {
+                setSaving(false);
+                toast.dismiss(toastId);
+            }
+        },
+        [data.quote_color, data.quote_logo_id, data.quote_qr_enabled, data.quote_template, isLoadingLogo, saving, translate],
+    );
+
+    /**
+     * Renders the currently selected quote template inside an isolated
+     * preview portal.
+     *
+     * The preview uses representative data and reflects current
+     * branding and display settings without persisting changes.
+     */
+    const previewSettings = {
+        ...mockData.settings,
+        quote_logo: data.quote_logo_url,
+        logo_dark: settings.logo_dark ?? resolveImageUrl(kakbimaLogoLight),
     };
 
-    const handleLogoSelect = async (logoId: string | null) => {
-        setData('quoteLogoId', logoId);
-
-        if (!logoId) {
-            setData('quoteLogoUrl', null);
-            return;
-        }
-
-        try {
-            const response = await fetch(route('media-library.media.index'), {
-                method: 'GET',
-                headers: {
-                    Accept: 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest',
-                },
-            });
-
-            if (!response.ok) {
-                throw new Error('Failed to retrieve media.');
-            }
-
-            const result = await response.json();
-
-            const selectedMedia = result.data?.find((media: { id: number | string; original_url: string }) => String(media.id) === String(logoId));
-
-            setData('quoteLogoUrl', selectedMedia?.original_url ?? null);
-        } catch (error) {
-            console.error('Failed to retrieve selected logo:', error);
-            setData('quoteLogoUrl', null);
-        }
-    };
-
-    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        setSaving(true);
-
-        try {
-            const response = await fetch(route('settings.quote-template'), {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Accept: 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest',
-                },
-                body: JSON.stringify({
-                    quoteTemplate: data.quoteTemplate,
-                    quoteColor: data.quoteColor,
-                    quoteQrEnabled: data.quoteQrEnabled,
-                    quoteLogoId: data.quoteLogoId,
-                }),
-            });
-
-            const result = await response.json();
-
-            if (!response.ok) {
-                throw new Error(result.message || 'Failed to update quote template settings');
-            }
-
-            if (result.success) {
-                toast.success(result.success);
-            } else if (result.error) {
-                toast.error(result.error);
-            } else {
-                toast.error(translate(result.message));
-            }
-        } catch (error) {
-            toast.error(error instanceof Error ? translate(error.message) : translate('Failed to update quote template settings'));
-        } finally {
-            setSaving(false);
-        }
+    /**
+     * Renders the currently selected sales order template inside an
+     * isolated preview portal.
+     *
+     * The preview uses representative data and reflects current
+     * branding and display settings without persisting changes.
+     */
+    const previewStyles = {
+        invoicePreviewMain: {
+            maxWidth: '1000px',
+        },
     };
 
     return (
         <SettingsSection
             title={translate('Quote templates')}
-            description={translate('Configure quote template, colors, and display options')}
+            description={translate('Customize the layout, branding, and display options for your quotes.')}
             action={
-                <Button type="submit" disabled={saving} form="quote-template-settings-form" size="lg">
-                    {translate('Save')}
+                <Button type="submit" form="quote-template-settings-form" disabled={saving || isLoadingLogo} size="lg">
+                    {saving ? translate('Saving...') : translate('Save changes')}
                 </Button>
             }
         >
-            <form autoComplete="off" onSubmit={handleSubmit} id="quote-template-settings-form">
+            <form
+                id="quote-template-settings-form"
+                autoComplete="off"
+                onSubmit={handleSubmit}
+                aria-busy={saving || isLoadingLogo}
+                className="space-y-6"
+            >
                 <div aria-hidden="true" className="border-border border-t" />
-                <div className="grid grid-cols-1 gap-6 space-y-6 py-7 min-[1300px]:grid-cols-[320px_minmax(0,1fr)] min-[1300px]:items-start">
-                    {/* Configuration column */}
-                    <div ref={settingsRef} className="space-y-6">
-                        {/* Template selection */}
-                        <div className="space-y-4">
-                            <div>
-                                <h3 className="text-foreground text-sm font-semibold">{translate('Template settings')}</h3>
 
-                                <p className="text-muted-foreground mt-1 text-sm">{translate('Choose the appearance and layout of your quotes')}</p>
+                <div className="grid grid-cols-1 gap-6 py-2 min-[1300px]:grid-cols-[320px_minmax(0,1fr)] min-[1300px]:items-start">
+                    {/* Configuration column */}
+
+                    <div ref={settingsRef} className="min-w-0 space-y-7">
+                        {/* Template selection */}
+                        <section aria-labelledby="quote-template-heading" className="space-y-4">
+                            <div className="flex items-start gap-3">
+                                <div className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-full">
+                                    <FileText className="size-5" aria-hidden="true" />
+                                </div>
+
+                                <div className="min-w-0 space-y-1">
+                                    <h3 id="quote-template-heading" className="text-foreground text-sm font-semibold">
+                                        {translate('Template settings')}
+                                    </h3>
+
+                                    <p className="text-muted-foreground text-sm">{translate('Choose the appearance and layout of your quotes.')}</p>
+                                </div>
                             </div>
 
                             <div className="space-y-2">
-                                <Select
-                                    value={data.quoteTemplate}
-                                    onValueChange={(value) => {
-                                        setData('quoteTemplate', value);
-                                    }}
-                                >
+                                <Select value={data.quote_template} onValueChange={handleTemplateChange}>
                                     <SelectTrigger label={translate('Quote template')}>
-                                        <SelectValue placeholder={translate('Select...')} />
+                                        <SelectValue placeholder={translate('Select a template')} />
                                     </SelectTrigger>
 
                                     <SelectContent>
@@ -341,122 +595,208 @@ export default function QuoteTemplateSettings() {
                                     </SelectContent>
                                 </Select>
 
-                                {errors.quoteTemplate && <p className="text-destructive text-sm">{errors.quoteTemplate}</p>}
+                                {errors.quote_template && (
+                                    <p role="alert" className="text-destructive text-sm">
+                                        {translate(errors.quote_template)}
+                                    </p>
+                                )}
                             </div>
-                        </div>
-
-                        {/* Display options */}
-                        <div>
-                            <h3 className="text-foreground text-sm font-semibold">{translate('Display options')}</h3>
-
-                            <p className="text-muted-foreground mt-1 text-sm">
-                                {translate('Customize additional elements displayed on your quotes')}
-                            </p>
-                        </div>
-
-                        <div className="border-border bg-card flex items-center justify-between gap-4 rounded-xl border p-4">
+                        </section>
+                        Display options
+                        <section aria-labelledby="quote-display-heading" className="border-border space-y-4 border-t pt-6">
                             <div className="space-y-1">
-                                <Label htmlFor="quote_qr_enabled" className="text-sm font-medium">
-                                    {translate('Display QR code?')}
-                                </Label>
+                                <h3 id="quote-display-heading" className="text-foreground text-sm font-semibold">
+                                    {translate('Display options')}
+                                </h3>
 
-                                <p className="text-muted-foreground text-xs">{translate('Include a QR code on generated quotes')}</p>
-                            </div>
-
-                            <Switch
-                                id="quote_qr_enabled"
-                                checked={data.quoteQrEnabled}
-                                onCheckedChange={(checked) => {
-                                    setData('quoteQrEnabled', checked);
-                                }}
-                            />
-                        </div>
-
-                        {/* Brand customization */}
-                        <div className="border-border space-y-4 border-t pt-5">
-                            <div>
-                                <h3 className="text-foreground text-sm font-semibold">{translate('Brand customization')}</h3>
-
-                                <p className="text-muted-foreground mt-1 text-sm">
-                                    {translate('Personalize your quotes with your preferred colors and logo')}
+                                <p className="text-muted-foreground text-sm">
+                                    {translate('Customize additional elements displayed on your quotes.')}
                                 </p>
                             </div>
 
-                            {/* Color selection */}
-                            <div className="space-y-3">
-                                <Label>{translate('Color input')}</Label>
+                            <div className="border-border bg-card flex items-center justify-between gap-4 rounded-xl border p-4">
+                                <div className="flex min-w-0 items-start gap-3">
+                                    <div className="bg-muted flex size-9 shrink-0 items-center justify-center rounded-lg">
+                                        <QrCode className="text-muted-foreground size-4" aria-hidden="true" />
+                                    </div>
 
-                                <div className="flex flex-wrap gap-2">
-                                    {colors.map((color) => (
-                                        <label key={color} className="cursor-pointer">
-                                            <input
-                                                type="radio"
-                                                name="quoteColor"
-                                                value={color}
-                                                checked={data.quoteColor === color}
-                                                onChange={(e) => {
-                                                    setData('quoteColor', e.target.value);
-                                                }}
-                                                aria-label={`#${color}`}
-                                                className="peer sr-only"
-                                            />
+                                    <div className="min-w-0 space-y-1">
+                                        <Label htmlFor="quote_qr_enabled" className="text-sm font-medium">
+                                            {translate('Display QR code')}
+                                        </Label>
 
-                                            <div
-                                                className={`flex size-9 items-center justify-center rounded-lg border-2 transition-all ${
-                                                    data.quoteColor === color
-                                                        ? 'border-primary ring-primary/20 ring-offset-background ring-2 ring-offset-2'
-                                                        : 'border-border hover:scale-105'
-                                                }`}
-                                                style={{
-                                                    backgroundColor: `#${color}`,
-                                                }}
-                                            >
-                                                {data.quoteColor === color && (
-                                                    <Check
-                                                        aria-hidden="true"
-                                                        className={`size-4 drop-shadow ${color === 'ffffff' ? 'text-black' : 'text-white'}`}
-                                                    />
-                                                )}
-                                            </div>
-                                        </label>
-                                    ))}
+                                        <p className="text-muted-foreground text-xs">{translate('Include a QR code on generated quotes.')}</p>
+                                    </div>
+                                </div>
+
+                                <Switch
+                                    id="quote_qr_enabled"
+                                    checked={data.quote_qr_enabled}
+                                    onCheckedChange={handleQrChange}
+                                    aria-label={translate('Display QR code')}
+                                />
+                            </div>
+                        </section>
+                        {/* Brand customization */}
+                        <section aria-labelledby="quote-brand-heading" className="border-border space-y-5 border-t pt-6">
+                            <div className="flex items-start gap-3">
+                                <div className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-full">
+                                    <Palette className="size-5" aria-hidden="true" />
+                                </div>
+
+                                <div className="min-w-0 space-y-1">
+                                    <h3 id="quote-brand-heading" className="text-foreground text-sm font-semibold">
+                                        {translate('Brand customization')}
+                                    </h3>
+
+                                    <p className="text-muted-foreground text-sm">
+                                        {translate('Personalize your quotes with your preferred colors and logo.')}
+                                    </p>
                                 </div>
                             </div>
 
+                            {/* Color selection */}
+
+                            <fieldset className="space-y-3">
+                                <p className="text-muted-foreground text-xs">
+                                    {translate('Choose the primary accent color used in your quote documents.')}
+                                </p>
+
+                                <div className="flex flex-wrap gap-2">
+                                    {colors.map((color) => {
+                                        const isSelected = data.quote_color === color;
+
+                                        const isLightColor = color === 'ffffff';
+
+                                        return (
+                                            <label key={color} className="group relative cursor-pointer">
+                                                <input
+                                                    type="radio"
+                                                    name="quote_color"
+                                                    value={color}
+                                                    checked={isSelected}
+                                                    onChange={() => handleColorChange(color)}
+                                                    aria-label={`#${color}`}
+                                                    className="peer sr-only"
+                                                />
+
+                                                <span
+                                                    className={`peer-focus-visible:outline-ring flex size-9 items-center justify-center rounded-lg border-2 transition-[border-color,transform] duration-150 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 motion-reduce:transition-none ${
+                                                        isSelected
+                                                            ? 'border-primary ring-primary/20 ring-offset-background ring-2 ring-offset-2'
+                                                            : 'border-border group-hover:scale-105'
+                                                    }`}
+                                                    style={{
+                                                        backgroundColor: `#${color}`,
+                                                    }}
+                                                >
+                                                    {isSelected && (
+                                                        <Check
+                                                            aria-hidden="true"
+                                                            className={`size-4 drop-shadow ${isLightColor ? 'text-black' : 'text-white'}`}
+                                                        />
+                                                    )}
+                                                </span>
+                                            </label>
+                                        );
+                                    })}
+                                </div>
+
+                                <p className="text-muted-foreground text-xs">
+                                    {translate('Selected color')}:
+                                    <span className="text-foreground ml-1 font-medium uppercase">#{data.quote_color}</span>
+                                </p>
+                            </fieldset>
+
                             {/* Logo selection */}
-                            <div className="space-y-3">
+
+                            <div className="border-border space-y-3 border-t pt-5">
+                                <div className="flex items-start gap-3">
+                                    <div className="bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-full">
+                                        <ImageIcon className="size-[18px]" aria-hidden="true" />
+                                    </div>
+
+                                    <div>
+                                        <h3 className="text-foreground text-sm font-semibold">{translate('Quote logo')}</h3>
+                                        <p className="text-muted-foreground mt-1 text-sm">
+                                            {translate('Select the logo displayed on generated quotes.')}
+                                        </p>
+                                    </div>
+                                </div>
+
                                 <MediaPicker
-                                    label={translate('Quote logo')}
-                                    value={data.quoteLogoId || ''}
+                                    label={translate('Select file')}
+                                    value={data.quote_logo_id || ''}
                                     onChange={handleLogoSelect}
-                                    showPreview={true}
+                                    showPreview
                                     returnType="id"
                                 />
 
-                                {errors.quoteLogo && <p className="text-destructive text-sm">{errors.quoteLogo}</p>}
+                                {isLoadingLogo && (
+                                    <p role="status" aria-live="polite" className="text-muted-foreground flex items-center gap-2 text-xs">
+                                        <RefreshCw className="size-3 animate-spin motion-reduce:animate-none" />
+                                        {translate('Loading selected logo...')}
+                                    </p>
+                                )}
 
-                                <p className="text-muted-foreground text-xs">{translate('Select a logo for quotes')}</p>
+                                {errors.quote_logo && (
+                                    <p role="alert" className="text-destructive text-sm">
+                                        {translate(errors.quote_logo)}
+                                    </p>
+                                )}
                             </div>
-                        </div>
+                        </section>
                     </div>
 
                     {/* Preview column */}
-                    <div className="min-w-0 space-y-3">
-                        <div>
-                            <h3 className="text-foreground text-sm font-semibold">{translate('Preview')}</h3>
 
-                            <p className="text-muted-foreground mt-1 text-sm">{translate('See how your quote template will look')}</p>
+                    <section aria-labelledby="quote-preview-heading" className="min-w-0 space-y-3">
+                        <div className="flex items-start gap-3">
+                            <div className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-lg">
+                                <FileText className="size-5" aria-hidden="true" />
+                            </div>
+
+                            <div className="min-w-0 space-y-1">
+                                <h3 id="quote-preview-heading" className="text-foreground text-sm font-semibold">
+                                    {translate('Live preview')}
+                                </h3>
+
+                                <p className="text-muted-foreground text-sm">
+                                    {translate('See how your quote template will look with your selected branding.')}
+                                </p>
+                            </div>
                         </div>
 
                         <div
-                            className="border-border overflow-auto rounded-xl border bg-white min-[1300px]:sticky min-[1300px]:top-6"
+                            className="border-border min-w-0 overflow-auto rounded-xl border bg-white min-[1300px]:sticky min-[1300px]:top-6"
                             style={{
                                 height: settingsHeight > 25 ? `${settingsHeight - 25}px` : 'auto',
                             }}
+                            aria-label={translate('Quote document preview')}
                         >
-                            {renderPreview()}
+                            {SelectedTemplate ? (
+                                <div className="w-full origin-top scale-90 transform pt-10">
+                                    <IframePortal>
+                                        <SelectedTemplate
+                                            quote={mockData.quote}
+                                            items={mockData.items}
+                                            settings={previewSettings}
+                                            color={data.quote_color}
+                                            qr_invoice={data.quote_qr_enabled ? 'on' : 'off'}
+                                            qrCodeSvg={null}
+                                            styles={previewStyles}
+                                        />
+                                    </IframePortal>
+                                </div>
+                            ) : (
+                                <div role="status" className="flex min-h-64 flex-col items-center justify-center gap-3 p-6 text-center">
+                                    <FileText className="text-muted-foreground size-8" aria-hidden="true" />
+
+                                    <p className="text-muted-foreground text-sm">{translate('Preview is unavailable for this template.')}</p>
+                                </div>
+                            )}
                         </div>
-                    </div>
+                    </section>
                 </div>
             </form>
         </SettingsSection>

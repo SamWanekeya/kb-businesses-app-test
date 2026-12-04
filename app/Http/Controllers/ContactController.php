@@ -104,7 +104,7 @@ class ContactController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:contacts,email,NULL,id,created_by,' . createdBy(),
-            'phone' => 'nullable|string|max:255',
+            'phone' => 'nullable|regex:/^([0-9\s\-\+\(\)]*)$/|min:4|max:20',
             'position' => 'nullable|string|max:255',
             'address' => 'required|string',
             'account_id' => 'required|exists:accounts,id',
@@ -145,7 +145,7 @@ class ContactController extends Controller
                 $validated = $request->validate([
                     'name' => 'required|string|max:255',
                     'email' => 'required|email|max:255|unique:contacts,email,' . $contactId . ',id,created_by,' . createdBy(),
-                    'phone' => 'nullable|string|max:255',
+                    'phone' => 'nullable|regex:/^([0-9\s\-\+\(\)]*)$/|min:4|max:20',
                     'position' => 'nullable|string|max:255',
                     'address' => 'required|string',
                     'account_id' => 'required|exists:accounts,id',

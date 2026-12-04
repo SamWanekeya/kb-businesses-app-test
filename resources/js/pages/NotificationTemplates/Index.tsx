@@ -61,7 +61,7 @@ export default function NotificationTemplatesIndex({ templates, filters: pageFil
         };
     }, [searchTerm]);
 
-    const handleSearch = (e: React.FormEvent) => {
+    const handleSearch = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         applyFilters();
     };

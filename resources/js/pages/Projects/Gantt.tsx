@@ -293,7 +293,7 @@ export default function ProjectGantt() {
         setIsFormModalOpen(true);
     };
 
-    const handleSearch = (e: React.FormEvent) => {
+    const handleSearch = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         applyFilters();
     };

@@ -34,7 +34,7 @@ export default function Meetings() {
         selectedYear,
     } = usePage().props;
     const permissions = auth?.permissions || [];
-    const isGoogleCalendarSynced = settings?.googleCalendarEnabled === '1';
+    const isGoogleCalendarSynced = settings?.is_google_calendar_enabled === '1';
 
     // Parse backend selectedDate string -> Date object (local, no timezone shift)
     const parseDate = (str: string) => {

@@ -1,6 +1,6 @@
 import { toast } from '@components/CustomToast';
 import { InvoicePaymentModal } from '@components/InvoicePaymentModal';
-import { Head, usePage } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { resolveImageUrl } from '@utils/Helpers/Url';
 import { useHasPermission } from '@utils/Permissions';
 import { Calendar, Check, Copy, CreditCard, DollarSign, FileText, MapPin, Package, Printer, User } from 'lucide-react';
@@ -122,8 +122,6 @@ export default function PublicInvoice({
     customColor = null,
 }: Props) {
     const { t: translate } = useTranslation();
-    const { props } = usePage<any>();
-    const globalSettings = props.globalSettings;
     const [showPaymentModal, setShowPaymentModal] = useState(false);
     const [copied, setCopied] = useState(false);
 
@@ -231,9 +229,9 @@ export default function PublicInvoice({
         sub_total: subtotal,
         total_tax: totalTax,
         total_amount: grandTotal,
-        totalQuantity: invoice.products.reduce((sum: number, p: any) => sum + p.pivot.quantity, 0),
-        totalRate: invoice.products.reduce((sum: number, p: any) => sum + p.pivot.quantity * p.pivot.unit_price, 0),
-        totalTaxPrice: totalTax,
+        total_quantity: invoice.products.reduce((sum: number, p: any) => sum + p.pivot.quantity, 0),
+        total_rate: invoice.products.reduce((sum: number, p: any) => sum + p.pivot.quantity * p.pivot.unit_price, 0),
+        total_tax_price: totalTax,
         totalDiscount: totalDiscount,
         total_discount: totalDiscount,
     };

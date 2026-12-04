@@ -34,7 +34,7 @@ export function InvoiceCoingatePaymentForm({
         return window.kbSettings.formatCurrency(Number(amount || 0)) || `${currency} ${Number(amount || 0).toFixed(2)}`;
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         setIsProcessing(true);
 

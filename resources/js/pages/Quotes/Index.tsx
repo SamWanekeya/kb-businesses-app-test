@@ -54,7 +54,7 @@ export default function Quotes() {
         (selectedOpportunity !== 'all' ? 1 : 0) +
         (selectedAssignee !== 'all' ? 1 : 0);
 
-    const handleSearch = (e: React.FormEvent) => {
+    const handleSearch = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         applyFilters();
     };

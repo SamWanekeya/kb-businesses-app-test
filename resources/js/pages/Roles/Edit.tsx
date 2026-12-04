@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 
 export default function RolesEdit() {
     const { t: translate } = useTranslation();
-    const { auth, role, permissions, globalSettings } = usePage().props;
+    const { auth, role, permissions } = usePage().props;
 
     const [label, setLabel] = useState(role.label || '');
     const [description, setDescription] = useState(role.description || '');
@@ -30,7 +30,7 @@ export default function RolesEdit() {
         { title: translate('Edit role') },
     ];
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         const newErrors: Record<string, string> = {};

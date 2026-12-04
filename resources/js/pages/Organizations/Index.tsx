@@ -71,7 +71,7 @@ export default function Organizations() {
         return (selectedStatus !== 'all' ? 1 : 0) + (searchTerm ? 1 : 0) + (startDate ? 1 : 0) + (endDate ? 1 : 0);
     };
 
-    const handleSearch = (e: React.FormEvent) => {
+    const handleSearch = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         applyFilters();
     };

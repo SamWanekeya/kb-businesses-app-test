@@ -262,7 +262,7 @@ export default function PaymentSettings({ settings = {} }: PaymentSettingsProps)
             description={translate('Manage the payment methods available to your customers.')}
             action={
                 <Button type="submit" form="payment-settings-form" size="lg" disabled={processing} aria-busy={processing}>
-                    {processing ? translate('Saving...') : translate('Save')}
+                    {processing ? translate('Saving...') : translate('Save changes')}
                 </Button>
             }
         >

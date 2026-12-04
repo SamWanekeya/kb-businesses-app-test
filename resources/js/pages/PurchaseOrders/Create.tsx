@@ -172,7 +172,7 @@ export default function PurchaseOrderCreate() {
     const grandTotal = subtotal + totalTax;
     const fmt = (v: number) => window.kbSettings.formatCurrency(v) || `$${v.toFixed(2)}`;
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         const errs: Record<string, string> = {};
 

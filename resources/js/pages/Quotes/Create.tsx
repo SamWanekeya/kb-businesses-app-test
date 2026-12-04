@@ -189,7 +189,7 @@ export default function QuoteCreate() {
 
     const fmt = (v: number) => <span className="font-mono">{window.kbSettings.formatCurrency(v) || `$${v.toFixed(2)}`}</span>;
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         const errs: Record<string, string> = {};
 

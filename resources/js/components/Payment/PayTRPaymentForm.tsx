@@ -61,7 +61,7 @@ export function PayTRPaymentForm({
         };
     }, [onSuccess, t]);
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         if (!customerDetails.name || !customerDetails.email || !customerDetails.phone) {

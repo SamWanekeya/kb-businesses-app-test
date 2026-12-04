@@ -114,7 +114,7 @@ export default function ProductEdit() {
         setStep((s) => s + 1);
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         const allErrs: Record<string, string> = {};
         [1, 2, 3, 4].forEach((s) => Object.assign(allErrs, validateStep(s)));

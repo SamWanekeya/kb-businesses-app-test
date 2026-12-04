@@ -542,22 +542,6 @@ export default function Settings() {
                     <EmailSettings />
                 </section>
             )}*/}
-
-                        {isOrganization && permissions.includes('manage-email-notification-settings') && (
-                            <section
-                                id="email-notification-settings"
-                                data-settings-section="true"
-                                aria-labelledby="email-notification-settings-heading"
-                                className="scroll-mt-24"
-                            >
-                                <h2 id="email-notification-settings-heading" className="sr-only">
-                                    {translate('Email notification')}
-                                </h2>
-
-                                <EmailNotificationSettings />
-                            </section>
-                        )}
-
                         {isOrganization && permissions.includes('manage-twilio-notification-settings') && (
                             <section
                                 id="twilio-notification-settings"
@@ -570,6 +554,20 @@ export default function Settings() {
                                 </h2>
 
                                 <TwilioNotificationSettings />
+                            </section>
+                        )}
+                        {isOrganization && permissions.includes('manage-email-notification-settings') && (
+                            <section
+                                id="email-notification-settings"
+                                data-settings-section="true"
+                                aria-labelledby="email-notification-settings-heading"
+                                className="scroll-mt-24"
+                            >
+                                <h2 id="email-notification-settings-heading" className="sr-only">
+                                    {translate('Email notification')}
+                                </h2>
+
+                                <EmailNotificationSettings />
                             </section>
                         )}
 

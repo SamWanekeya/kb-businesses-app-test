@@ -28,7 +28,7 @@ export default function RolesCreate() {
         { title: translate('Add role') },
     ];
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         const newErrors: Record<string, string> = {};

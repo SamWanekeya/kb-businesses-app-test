@@ -30,7 +30,7 @@ export default function PayoutRequests({ userType, payoutRequests, settings, sta
         amount: '',
     });
 
-    const handleCreatePayout = (e: React.FormEvent) => {
+    const handleCreatePayout = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         post(route('referral-program.payout-request.create'), {
             onSuccess: () => {

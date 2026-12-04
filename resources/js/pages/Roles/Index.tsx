@@ -24,7 +24,7 @@ export default function RolesPage() {
     const hasActiveFilters = () => searchTerm !== '';
     const activeFilterCount = () => (searchTerm ? 1 : 0);
 
-    const handleSearch = (e: React.FormEvent) => {
+    const handleSearch = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         applyFilters();
     };

@@ -252,9 +252,9 @@ export default function PublicQuote({
         sub_total: subtotal,
         total_tax: totalTax,
         total_amount: grandTotal,
-        totalQuantity: quote.products.reduce((sum, p) => sum + p.pivot.quantity, 0),
-        totalRate: quote.products.reduce((sum, p) => sum + p.pivot.quantity * p.pivot.unit_price, 0),
-        totalTaxPrice: totalTax,
+        total_quantity: quote.products.reduce((sum, p) => sum + p.pivot.quantity, 0),
+        total_rate: quote.products.reduce((sum, p) => sum + p.pivot.quantity * p.pivot.unit_price, 0),
+        total_tax_price: totalTax,
         totalDiscount: totalDiscount,
         total_discount: totalDiscount,
     };

@@ -58,7 +58,7 @@ export default function LeadEdit() {
         { name: 'assigned_to', label: translate('Assign to') },
     ];
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         const clientErrors: Record<string, string> = {};

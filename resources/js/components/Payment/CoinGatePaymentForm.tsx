@@ -23,7 +23,7 @@ export function CoinGatePaymentForm({ planId, discountCode, billingCycle, planPr
 
     const [isProcessing, setIsProcessing] = useState(false);
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         setIsProcessing(true);
 

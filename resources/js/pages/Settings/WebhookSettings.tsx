@@ -60,7 +60,10 @@ export default function WebhookSettings({ webhooks = [] }: WebhookSettingsProps)
         setIsDialogOpen(true);
     };
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    /**
+     * Creates or updates a webhook configuration.
+     */
+    const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         try {
@@ -100,13 +103,14 @@ export default function WebhookSettings({ webhooks = [] }: WebhookSettingsProps)
                 }
 
                 setWebhookList((prev) => [...prev, data.webhook]);
+
                 toast.success(data.message);
             }
 
             setIsDialogOpen(false);
             resetForm();
-        } catch (error: any) {
-            toast.error(error?.message || translate('An error occurred'));
+        } catch (error: unknown) {
+            toast.error(error instanceof Error ? error.message : translate('An error occurred'));
         }
     };
 

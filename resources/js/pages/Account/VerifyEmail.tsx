@@ -80,10 +80,7 @@ export default function VerifyEmail() {
 
                 onError: (errors) => {
                     toast.dismiss(toastId);
-
-                    Object.values(errors).forEach((message) => {
-                        toast.error(translate(message));
-                    });
+                    Object.values(errors).forEach((message) => toast.error(translate(message)));
                 },
             });
         },

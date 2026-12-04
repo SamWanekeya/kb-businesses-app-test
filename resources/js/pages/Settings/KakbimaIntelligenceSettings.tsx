@@ -93,14 +93,18 @@ export default function KakbimaIntelligenceSettings({ settings = {} }: KakbimaIn
             onSuccess: () => {
                 toast.dismiss(toastId);
             },
+
             onError: (errors) => {
+                toast.dismiss(toastId);
+
                 Object.values(errors).forEach((message) => {
                     toast.error(translate(message));
                 });
             },
+
             onFinish: () => {
-                setIsSaving(false);
                 toast.dismiss(toastId);
+                setIsSaving(false);
             },
         });
     };
@@ -111,7 +115,7 @@ export default function KakbimaIntelligenceSettings({ settings = {} }: KakbimaIn
             description={translate('Configure the AI integration used by Kakbima Intelligence features.')}
             action={
                 <Button type="submit" form="kakbima-intelligence-settings-form" size="lg" disabled={isSaving}>
-                    {isSaving ? translate('Saving...') : translate('Save')}
+                    {isSaving ? translate('Saving...') : translate('Save changes')}
                 </Button>
             }
         >

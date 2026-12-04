@@ -25,7 +25,7 @@ export default function ReferralSettings({ settings, currency_symbol, globalSett
         guidelines: settings.guidelines || '',
     });
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         const toastId = toast.loading(translate('Updating referral settings...'));

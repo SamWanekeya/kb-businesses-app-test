@@ -38,7 +38,7 @@ export function InvoiceToyyibPayPaymentForm({
         billPhone: '',
     });
 
-    const handlePayment = async (e: React.FormEvent) => {
+    const handlePayment = async (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         if (!customerDetails.billName || !customerDetails.billTo || !customerDetails.billEmail || !customerDetails.billPhone) {

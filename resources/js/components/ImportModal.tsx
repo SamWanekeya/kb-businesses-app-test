@@ -81,7 +81,7 @@ export function ImportModal({
         document.body.removeChild(a);
     };
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         if (!file) {

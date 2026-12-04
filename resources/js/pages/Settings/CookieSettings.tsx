@@ -174,7 +174,7 @@ export default function CookieSettings({ settings = {} }: CookieSettingsProps) {
             description={translate('Configure cookie consent and privacy settings for your application')}
             action={
                 <Button type="submit" form="cookie-settings-form" size="lg">
-                    {translate('Save')}
+                    {translate('Save changes')}
                 </Button>
             }
         >

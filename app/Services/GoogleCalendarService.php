@@ -51,7 +51,7 @@ class GoogleCalendarService
                 ],
             ]);
 
-            $userTimezone = getSetting('defaultTimezone', 'Asia/Kolkata', $userId);
+            $userTimezone = getSetting('default_timezone', 'Africa/Nairobi', $userId);
 
             if ($type === 'meeting' && $item->start_date) {
                 $startDate = $item->start_date instanceof Carbon ? $item->start_date->format('Y-m-d') : $item->start_date;
@@ -86,7 +86,7 @@ class GoogleCalendarService
             $event->setEnd($end);
 
             $calendarId = Setting::where('user_id', $userId)
-                ->where('key', 'googleCalendarId')
+                ->where('key', 'google_calendar_id')
                 ->value('value') ?: 'primary';
 
             $calendarEvent = $this->service->events->insert($calendarId, $event);
@@ -106,7 +106,7 @@ class GoogleCalendarService
 
     public function isEnabled($userId)
     {
-        $enabled = getSetting('googleCalendarEnabled', null, $userId) === '1';
+        $enabled = getSetting('is_google_calendar_enabled', null, $userId) === '1';
         Log::info('Google Calendar enabled check', ['user_id' => $userId, 'enabled' => $enabled]);
 
         return $enabled;
@@ -115,9 +115,9 @@ class GoogleCalendarService
     private function setupClient($userId)
     {
         $settings = Setting::where('user_id', $userId)
-            ->whereIn('key', ['googleCalendarJsonPath', 'googleCalendarId'])?->pluck('value', 'key');
+            ->whereIn('key', ['google_calendar_json_path', 'google_calendar_id'])?->pluck('value', 'key');
 
-        $jsonPath = $settings['googleCalendarJsonPath'] ?? null;
+        $jsonPath = $settings['google_calendar_json_path'] ?? null;
 
         if (!$jsonPath) {
             throw new Exception('Google Calendar JSON credentials not configured');
@@ -159,7 +159,7 @@ class GoogleCalendarService
             $this->setupClient($userId);
 
             $calendarId = Setting::where('user_id', $userId)
-                ->where('key', 'googleCalendarId')
+                ->where('key', 'google_calendar_id')
                 ->value('value') ?: 'primary';
 
             $event = $this->service->events->get($calendarId, $eventId);
@@ -168,7 +168,7 @@ class GoogleCalendarService
             $event->setDescription($item->description ?? '');
             $event->setLocation($item->location ?? '');
 
-            $userTimezone = getSetting('defaultTimezone', 'Asia/Kolkata', $userId);
+            $userTimezone = getSetting('default_timezone', 'Africa/Nairobi', $userId);
 
             if ($type === 'meeting' && $item->start_date) {
                 $startDate = $item->start_date instanceof Carbon ? $item->start_date->format('Y-m-d') : $item->start_date;
@@ -221,7 +221,7 @@ class GoogleCalendarService
         try {
             $this->setupClient($userId);
             $calendarId = Setting::where('user_id', $userId)
-                ->where('key', 'googleCalendarId')
+                ->where('key', 'google_calendar_id')
                 ->value('value') ?: 'primary';
 
             $this->service->events->delete($calendarId, $eventId);
@@ -246,7 +246,7 @@ class GoogleCalendarService
             $this->setupClient($settingsUserId);
 
             $calendarId = Setting::where('user_id', $settingsUserId)
-                ->where('key', 'googleCalendarId')
+                ->where('key', 'google_calendar_id')
                 ->value('value') ?: 'primary';
 
             $optParams = [
@@ -301,7 +301,7 @@ class GoogleCalendarService
     public function isAuthorized($userId)
     {
         $jsonPath = Setting::where('user_id', $userId)
-            ->where('key', 'googleCalendarJsonPath')
+            ->where('key', 'google_calendar_json_path')
             ->first();
 
         if (!$jsonPath || empty($jsonPath->value)) {

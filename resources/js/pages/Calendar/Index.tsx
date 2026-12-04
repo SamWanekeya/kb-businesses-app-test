@@ -48,9 +48,9 @@ export default function CalendarIndex() {
         };
     }, []);
 
-    const isGoogleCalendarSynced = settings?.is_googlecalendar_sync === '1' || settings?.is_googlecalendar_sync === true;
-    const isGoogleEnabled = settings?.googleCalendarEnabled === '1' || settings?.googleCalendarEnabled === true;
-    const Timezone = settings?.defaultTimezone && settings?.defaultTimezone !== '';
+    const isGoogleCalendarSynced = settings?.is_google_calendar_synced === '1' || settings?.is_google_calendar_synced === true;
+    const isGoogleEnabled = settings?.is_google_calendar_enabled === '1' || settings?.is_google_calendar_enabled === true;
+    const Timezone = settings?.default_timezone && settings?.default_timezone !== '';
 
     const handleCalendarChange = async (value: 'local' | 'google') => {
         setActiveCalendar(value);
@@ -67,7 +67,7 @@ export default function CalendarIndex() {
                 const data = await response.json();
                 if (data.success) {
                     setGoogleEvents(data.events || []);
-                    // toast.success(translate('Google Calendar synced successfully'));
+                    // toast.success(translate('Google Calendar synced successfully.'));
                 } else {
                     toast.error(data.message || translate('Failed to sync Google Calendar'));
                     setActiveCalendar('local');

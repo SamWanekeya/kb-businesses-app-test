@@ -557,7 +557,7 @@ class InvoiceController extends Controller
         }
 
         return redirect()->route('customer-facing.invoices.public', $invoiceId)
-            ->with('success', __('Payment processed successfully!'));
+            ->with('success', __('Payment processed successfully.'));
     }
 
     public function paymentCancel(Request $request, $invoiceId)
@@ -602,15 +602,15 @@ class InvoiceController extends Controller
 
 
             $settings = settings($organizationId);
-            $templateId = $settings['invoiceTemplate'] ?? 'template1';
-            $color = $settings['invoiceColor'] ?? 'ffffff';
-            $qrEnabled = ($settings['invoiceQrEnabled'] ?? 'off') === 'on';
+            $templateId = $settings['invoice_template'] ?? 'template1';
+            $color = $settings['invoice_color'] ?? 'ffffff';
+            $qrEnabled = ($settings['invoice_qr_enabled'] ?? 'off') === 'on';
             $themeColor = $settings['themeColor'] ?? 'blue';
             $customColor = $settings['customColor'] ?? '#10b77f';
 
-            if (!empty($settings['invoiceLogoId'])) {
-                $media = Media::find($settings['invoiceLogoId']);
-                $settings['invoiceLogo'] = $media ? $media->getUrl() : null;
+            if (!empty($settings['invoice_logo_id'])) {
+                $media = Media::find($settings['invoice_logo_id']);
+                $settings['invoice_logo'] = $media ? $media->getUrl() : null;
             }
 
             return Inertia::render('Invoices/Public', [
@@ -945,7 +945,7 @@ class InvoiceController extends Controller
             $methods['bank'] = [
                 'name' => 'Bank Transfer',
                 'enabled' => true,
-                'details' => $settings['paymentSettings']['bank_details'] ?? null,
+                'bank_details' => $settings['paymentSettings']['bank_details'] ?? null,
             ];
         }
 

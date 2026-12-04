@@ -617,15 +617,15 @@ class QuoteController extends Controller
             }
 
             $settings = settings($quote->created_by);
-            $templateId = $settings['quoteTemplate'] ?? 'template1';
-            $color = $settings['quoteColor'] ?? 'ffffff';
-            $qrEnabled = ($settings['quoteQrEnabled'] ?? 'off') === 'on';
+            $templateId = $settings['quote_template'] ?? 'template1';
+            $color = $settings['quote_color'] ?? 'ffffff';
+            $qrEnabled = ($settings['quote_qr_enabled'] ?? 'off') === 'on';
             $themeColor = $settings['themeColor'] ?? 'blue';
             $customColor = $settings['customColor'] ?? null;
 
-            if (!empty($settings['quoteLogoId'])) {
-                $media = Media::find($settings['quoteLogoId']);
-                $settings['quoteLogo'] = $media ? $media->getUrl() : null;
+            if (!empty($settings['quote_logo_id'])) {
+                $media = Media::find($settings['quote_logo_id']);
+                $settings['quote_logo'] = $media ? $media->getUrl() : null;
             }
 
             return Inertia::render('Quotes/Public', [

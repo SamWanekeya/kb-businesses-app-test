@@ -1,5 +1,6 @@
 import QRCodeComponent from '@components/QRCodeComponent';
-import { useBrand } from '@contexts/BrandContext';
+import kakbimaLogoDark from '@images/logos/kakbima_logo_dark.png';
+import { resolveImageUrl } from '@utils/Helpers/Url';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -15,7 +16,6 @@ interface Template6Props {
 }
 
 export default function Template6({ salesOrder, items, taxesData, settings, color, qr_invoice, qrCodeSvg, styles: externalStyles }: Template6Props) {
-    const { logoDark } = useBrand();
     const { t: translate } = useTranslation();
     const fontColor =
         color === 'ffffff' || color === 'fbdd03' || color === 'c1d82f' || color === '46de98' || color === '40c7d0' || color === 'fac168'
@@ -62,9 +62,11 @@ export default function Template6({ salesOrder, items, taxesData, settings, colo
                                 </h3>
                             </td>
                             <td style={{ padding: '15px 30px', verticalAlign: 'top', textAlign: 'right' }}>
-                                {logoDark && (
-                                    <img src={settings.salesOrderLogo || logoDark} style={{ maxWidth: '150px', maxHeight: '150px' }} alt="Logo" />
-                                )}
+                                <img
+                                    src={settings.sales_order_logo ?? settings.logo_dark ?? resolveImageUrl(kakbimaLogoDark)}
+                                    style={{ maxWidth: '150px', maxHeight: '150px' }}
+                                    alt="Logo"
+                                />
                             </td>
                         </tr>
                     </tbody>
@@ -335,13 +337,13 @@ export default function Template6({ salesOrder, items, taxesData, settings, colo
                                 {translate('Total')}
                             </td>
                             <td style={{ padding: '0.75rem', textAlign: 'left', borderTop: `1px solid ${borderColor}` }}>
-                                {salesOrder.totalQuantity || 0}
+                                {salesOrder.total_quantity || 0}
                             </td>
                             <td style={{ padding: '0.75rem', textAlign: 'left', borderTop: `1px solid ${borderColor}` }}>
-                                {formatCurrency(salesOrder.totalRate || 0)}
+                                {formatCurrency(salesOrder.total_rate || 0)}
                             </td>
                             <td style={{ padding: '0.75rem', textAlign: 'left', borderTop: `1px solid ${borderColor}` }}>
-                                {formatCurrency(salesOrder.totalTaxPrice || 0)}
+                                {formatCurrency(salesOrder.total_tax_price || 0)}
                             </td>
                             <td style={{ padding: '0.75rem', textAlign: 'left', borderTop: `1px solid ${borderColor}` }}>
                                 {salesOrder.discount_apply === 1 ? formatCurrency(salesOrder.totalDiscount || 0) : '-'}

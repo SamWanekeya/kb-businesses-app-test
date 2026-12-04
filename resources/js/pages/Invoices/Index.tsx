@@ -64,7 +64,7 @@ export default function Invoices() {
         return (searchTerm ? 1 : 0) + (selectedStatus !== 'all' ? 1 : 0) + (selectedAccount !== 'all' ? 1 : 0) + (selectedAssignee !== 'all' ? 1 : 0);
     };
 
-    const handleSearch = (e: React.FormEvent) => {
+    const handleSearch = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         applyFilters();
     };
@@ -244,7 +244,7 @@ export default function Invoices() {
                 if (data.message) {
                     toast.success(translate(data.message));
                 } else {
-                    toast.success(translate('Payment approved successfully'));
+                    toast.success(translate('Payment approved successfully.'));
                 }
                 router.reload({ only: ['pendingPayments', 'invoices'] });
             } else {
@@ -282,7 +282,7 @@ export default function Invoices() {
                 if (data.message) {
                     toast.success(translate(data.message));
                 } else {
-                    toast.success(translate('Payment rejected successfully'));
+                    toast.success(translate('Payment rejected successfully.'));
                 }
                 setShowRejectModal(false);
                 setRejectNotes('');

@@ -34,7 +34,7 @@ export function SkrillPaymentForm({
     const [isProcessing, setIsProcessing] = useState(false);
     const [email, setEmail] = useState('');
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         if (!email) {

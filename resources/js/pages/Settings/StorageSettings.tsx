@@ -612,7 +612,7 @@ export default function StorageSettings({ settings = {} }: StorageSettingsProps)
             description={translate('Configure file storage, upload restrictions and provider credentials.')}
             action={
                 <Button type="submit" form="storage-settings-form" size="lg">
-                    {translate('Save')}
+                    {translate('Save changes')}
                 </Button>
             }
         >

@@ -1,11 +1,24 @@
 <?php
 
+use App\Http\Controllers\Settings\BrandSettingsController;
+use App\Http\Controllers\Settings\CookieSettingsController;
 use App\Http\Controllers\Settings\CurrencySettingController;
+use App\Http\Controllers\Settings\EmailNotificationSettingsController;
 use App\Http\Controllers\Settings\EmailSettingController;
+use App\Http\Controllers\Settings\GoogleCalendarSettingsController;
+use App\Http\Controllers\Settings\InvoiceTemplateSettingsController;
+use App\Http\Controllers\Settings\KakbimaIntelligenceSettingsController;
 use App\Http\Controllers\Settings\PaymentSettingController;
+use App\Http\Controllers\Settings\PlatformCacheSettingsController;
+use App\Http\Controllers\Settings\QuoteTemplateSettingsController;
+use App\Http\Controllers\Settings\RecaptchaSettingsController;
+use App\Http\Controllers\Settings\SalesOrderTemplateSettingsController;
 use App\Http\Controllers\Settings\SettingsController;
+use App\Http\Controllers\Settings\SlackNotificationSettingsController;
+use App\Http\Controllers\Settings\StorageSettingsController;
 use App\Http\Controllers\Settings\SystemSettingsController;
-use App\Http\Controllers\Settings\WebhookController;
+use App\Http\Controllers\Settings\TwilioNotificationSettingsController;
+use App\Http\Controllers\Settings\WebhookSettingController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -48,90 +61,90 @@ Route::middleware(['auth', 'verified', 'check.subscription'])->group(function ()
     Route::post('settings/system', [SystemSettingsController::class, 'update'])
         ->name('settings.system.update');
 
-    Route::post('settings/brand', [SystemSettingsController::class, 'updateBrand'])
+    Route::post('settings/brand', [BrandSettingsController::class, 'updateBrand'])
         ->name('settings.brand.update');
 
-    Route::post('settings/recaptcha', [SystemSettingsController::class, 'updateRecaptcha'])
+    Route::post('settings/recaptcha', [RecaptchaSettingsController::class, 'updateRecaptcha'])
         ->name('settings.recaptcha.update');
 
-    Route::post('settings/kakbima-intelligence', [SystemSettingsController::class, 'updateKakbimaIntelligence'])
+    Route::post('settings/kakbima-intelligence', [KakbimaIntelligenceSettingsController::class, 'updateKakbimaIntelligence'])
         ->name('settings.kakbima-intelligence.update');
 
-    Route::post('settings/cookie', [SystemSettingsController::class, 'updateCookie'])
+    Route::post('settings/cookie', [CookieSettingsController::class, 'updateCookie'])
         ->name('settings.cookie.update');
 
-    Route::post('settings/storage', [SystemSettingsController::class, 'updateStorage'])
+    Route::post('settings/storage', [StorageSettingsController::class, 'updateStorage'])
         ->name('settings.storage.update');
 
-    Route::post('settings/cache/clear', [SystemSettingsController::class, 'clearCache'])
+    Route::post('settings/cache/clear', [PlatformCacheSettingsController::class, 'clearPlatformCache'])
         ->name('settings.cache.clear');
 
     Route::post('settings/currency', [CurrencySettingController::class, 'update'])
         ->name('settings.currency.update');
 
-    Route::post('settings/invoice-template', [SystemSettingsController::class, 'updateInvoiceTemplate'])
+    Route::post('settings/invoice-template', [InvoiceTemplateSettingsController::class, 'updateInvoiceTemplate'])
         ->name('settings.invoice-template');
 
-    Route::post('settings/quote-template', [SystemSettingsController::class, 'updateQuoteTemplate'])
+    Route::post('settings/quote-template', [QuoteTemplateSettingsController::class, 'updateQuoteTemplate'])
         ->name('settings.quote-template');
 
-    Route::post('settings/sales-order-template', [SystemSettingsController::class, 'updateSalesOrderTemplate'])
+    Route::post('settings/sales-order-template', [SalesOrderTemplateSettingsController::class, 'updateSalesOrderTemplate'])
         ->name('settings.sales-order-template');
 
-    Route::get('settings/email-notifications', [SystemSettingsController::class, 'getEmailNotifications'])
+    Route::get('settings/email-notifications', [EmailNotificationSettingsController::class, 'getEmailNotifications'])
         ->name('settings.email-notifications.get');
 
-    Route::get('settings/email-notifications/available', [SystemSettingsController::class, 'getAvailableEmailNotifications'])
+    Route::get('settings/email-notifications/available', [EmailNotificationSettingsController::class, 'getAvailableEmailNotifications'])
         ->name('settings.email-notifications.available');
 
-    Route::post('settings/email-notifications', [SystemSettingsController::class, 'updateEmailNotifications'])
+    Route::post('settings/email-notifications', [EmailNotificationSettingsController::class, 'updateEmailNotifications'])
         ->name('settings.email-notifications.update');
 
-    Route::get('settings/twilio-notifications', [SystemSettingsController::class, 'getTwilioNotifications'])
+    Route::get('settings/twilio-notifications', [TwilioNotificationSettingsController::class, 'getTwilioNotifications'])
         ->name('settings.twilio-notifications.get');
 
-    Route::get('settings/twilio-notifications/available', [SystemSettingsController::class, 'getAvailableTwilioNotifications'])
+    Route::get('settings/twilio-notifications/available', [TwilioNotificationSettingsController::class, 'getAvailableTwilioNotifications'])
         ->name('settings.twilio-notifications.available');
 
-    Route::get('settings/twilio-config', [SystemSettingsController::class, 'getTwilioConfig'])
+    Route::get('settings/twilio-config', [TwilioNotificationSettingsController::class, 'getTwilioConfig'])
         ->name('settings.twilio-config.get');
 
-    Route::post('settings/twilio-notifications', [SystemSettingsController::class, 'updateTwilioNotifications'])
+    Route::post('settings/twilio-notifications', [TwilioNotificationSettingsController::class, 'updateTwilioNotifications'])
         ->name('settings.twilio-notifications.update');
 
-    Route::post('settings/sms/test', [SystemSettingsController::class, 'sendTestSMS'])
+    Route::post('settings/sms/test', [TwilioNotificationSettingsController::class, 'sendTestSMS'])
         ->name('settings.sms.test');
 
-    Route::get('settings/slack-notifications', [SystemSettingsController::class, 'getSlackNotifications'])
+    Route::get('settings/slack-notifications', [SlackNotificationSettingsController::class, 'getSlackNotifications'])
         ->name('settings.slack-notifications.get');
 
-    Route::get('settings/slack-notifications/available', [SystemSettingsController::class, 'getAvailableSlackNotifications'])
+    Route::get('settings/slack-notifications/available', [SlackNotificationSettingsController::class, 'getAvailableSlackNotifications'])
         ->name('settings.slack-notifications.available');
 
-    Route::get('settings/slack-config', [SystemSettingsController::class, 'getSlackConfig'])
+    Route::get('settings/slack-config', [SlackNotificationSettingsController::class, 'getSlackConfig'])
         ->name('settings.slack-config.get');
 
-    Route::post('settings/slack-notifications', [SystemSettingsController::class, 'updateSlackNotifications'])
+    Route::post('settings/slack-notifications', [SlackNotificationSettingsController::class, 'updateSlackNotifications'])
         ->name('settings.slack-notifications.update');
 
-    Route::post('settings/slack/test', [SystemSettingsController::class, 'sendTestSlack'])
+    Route::post('settings/slack/test', [SlackNotificationSettingsController::class, 'sendTestSlack'])
         ->name('settings.slack.test');
 
-    Route::get('settings/webhooks', [WebhookController::class, 'index'])
+    Route::get('settings/webhooks', [WebhookSettingController::class, 'index'])
         ->name('settings.webhooks.index');
 
-    Route::post('settings/webhooks', [WebhookController::class, 'store'])
+    Route::post('settings/webhooks', [WebhookSettingController::class, 'store'])
         ->name('settings.webhooks.store');
 
-    Route::put('settings/webhooks/{webhook}', [WebhookController::class, 'update'])
+    Route::put('settings/webhooks/{webhook}', [WebhookSettingController::class, 'update'])
         ->name('settings.webhooks.update');
 
-    Route::delete('settings/webhooks/{webhook}', [WebhookController::class, 'destroy'])
+    Route::delete('settings/webhooks/{webhook}', [WebhookSettingController::class, 'destroy'])
         ->name('settings.webhooks.destroy');
 
-    Route::post('settings/google-calendar', [SystemSettingsController::class, 'updateGoogleCalendar'])
+    Route::post('settings/google-calendar', [GoogleCalendarSettingsController::class, 'updateGoogleCalendar'])
         ->name('settings.google-calendar.update');
 
-    Route::post('settings/google-calendar/sync', [SystemSettingsController::class, 'syncGoogleCalendar'])
+    Route::post('settings/google-calendar/sync', [GoogleCalendarSettingsController::class, 'syncGoogleCalendar'])
         ->name('settings.google-calendar.sync');
 });

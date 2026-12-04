@@ -36,7 +36,7 @@ const StripeCheckoutForm = ({ invoice, amount, paymentType }: any) => {
     const [cardholderName, setCardholderName] = useState('');
     const [processing, setProcessing] = useState(false);
 
-    const handleSubmit = async (event: React.FormEvent) => {
+    const handleSubmit = async (event: React.SyntheticEvent<HTMLFormElement>) => {
         event.preventDefault();
 
         if (!stripe || !elements || !cardholderName.trim()) {

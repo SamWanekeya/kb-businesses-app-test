@@ -195,13 +195,8 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                         }}
                         aria-invalid={Boolean(clientErrors.password)}
                         aria-describedby={clientErrors.password ? 'password-error' : undefined}
+                        error={clientErrors.password}
                     />
-
-                    {clientErrors.password && (
-                        <p id="password-error" role="alert" className="text-sm text-red-600 dark:text-red-400">
-                            {clientErrors.password}
-                        </p>
-                    )}
                 </div>
 
                 <div className="space-y-2">
@@ -220,13 +215,8 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                         }}
                         aria-invalid={Boolean(clientErrors.password_confirmation)}
                         aria-describedby={clientErrors.password_confirmation ? 'password-confirmation-error' : undefined}
+                        error={clientErrors.password_confirmation}
                     />
-
-                    {clientErrors.password_confirmation && (
-                        <p id="password-confirmation-error" role="alert" className="text-sm text-red-600 dark:text-red-400">
-                            {clientErrors.password_confirmation}
-                        </p>
-                    )}
                 </div>
 
                 <AccountButton processing={processing} disabled={isSubmitDisabled}>

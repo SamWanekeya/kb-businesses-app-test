@@ -18,7 +18,7 @@ export function ReportFilters({ filters, additionalFilters }: ReportFiltersProps
     const [dateFrom, setDateFrom] = useState(filters.dateFrom);
     const [dateTo, setDateTo] = useState(filters.dateTo);
 
-    const handleFilterSubmit = (e: React.FormEvent) => {
+    const handleFilterSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         router.get(window.location.pathname, {
             date_from: dateFrom,

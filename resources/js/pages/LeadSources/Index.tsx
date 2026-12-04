@@ -142,7 +142,7 @@ export default function LeadSources() {
         }
     };
 
-    const handleFormSubmit = (e: React.FormEvent) => {
+    const handleFormSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         setFormErrors({});
 

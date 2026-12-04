@@ -9,7 +9,7 @@ use App\Models\User;
 use App\Services\TwilioService;
 use Exception;
 
-class TwilioMettingCreateListener
+class TwilioMeetingCreateListener
 {
     /**
      * Create the event listener.

@@ -7,7 +7,7 @@ use App\Models\Webhook;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class WebhookController extends Controller
+class WebhookSettingController extends Controller
 {
     public function index(): JsonResponse
     {
@@ -26,14 +26,14 @@ class WebhookController extends Controller
 
         $webhook = Webhook::create([
             'user_id' => auth()?->id(),
-            'module' => $request->module,
-            'method' => $request->method,
+            'module' => $request->webhook_module,
+            'method' => $request->webhook_method,
             'url' => $request->url,
         ]);
 
         return response()->json([
             'webhook' => $webhook,
-            'message' => __('Webhook created successfully'),
+            'message' => __('Webhook created successfully.'),
         ]);
     }
 
@@ -50,14 +50,14 @@ class WebhookController extends Controller
         ]);
 
         $webhook->update([
-            'module' => $request->module,
-            'method' => $request->method,
+            'module' => $request->webhook_module,
+            'method' => $request->webhook_method,
             'url' => $request->url,
         ]);
 
         return response()->json([
             'webhook' => $webhook,
-            'message' => __('Webhook updated successfully'),
+            'message' => __('Webhook updated successfully.'),
         ]);
     }
 
@@ -69,6 +69,6 @@ class WebhookController extends Controller
 
         $webhook->delete();
 
-        return response()->json(['message' => __('Webhook deleted successfully')]);
+        return response()->json(['message' => __('Webhook deleted successfully.')]);
     }
 }

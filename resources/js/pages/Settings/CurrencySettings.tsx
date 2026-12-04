@@ -282,10 +282,7 @@ export default function CurrencySettings() {
 
                 onError: (errors) => {
                     toast.dismiss(toastId);
-
-                    Object.values(errors).forEach((message) => {
-                        toast.error(translate(message));
-                    });
+                    Object.values(errors).forEach((message) => toast.error(translate(message)));
                 },
 
                 onFinish: () => {
@@ -302,7 +299,7 @@ export default function CurrencySettings() {
             description={translate('Configure how currency values are displayed throughout the application.')}
             action={
                 <Button type="submit" form="currency-settings-form" size="lg" disabled={isSaving} aria-busy={isSaving}>
-                    {isSaving ? translate('Saving...') : translate('Save')}
+                    {isSaving ? translate('Saving...') : translate('Save changes')}
                 </Button>
             }
         >

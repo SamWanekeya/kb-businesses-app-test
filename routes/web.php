@@ -58,7 +58,6 @@ use App\Http\Controllers\ReturnOrderController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SalesOrderCommentController;
 use App\Http\Controllers\SalesOrderController;
-use App\Http\Controllers\Settings\SystemSettingsController;
 use App\Http\Controllers\ShippingProviderTypeController;
 use App\Http\Controllers\SignInHistoryController;
 use App\Http\Controllers\StreamController;
@@ -275,7 +274,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('media-library/media/batch', [MediaController::class, 'batchStore'])->middleware('permission:create-media')->name('media-library.media.batch');
         Route::get('media-library/media/{id}/download', [MediaController::class, 'download'])->middleware('permission:download-media')->name('media-library.media.download');
         Route::delete('media-library/media/{id}', [MediaController::class, 'destroy'])->middleware('permission:delete-media')->name('media-library.media.destroy');
-        Route::get('media-library/storage-settings', [SystemSettingsController::class, 'getStorageSettings'])->name('media-library.storage-settings');
 
         // Notification template management is restricted to users with the required template management permission.
         Route::middleware('permission:manage-notification-templates')->group(function () {

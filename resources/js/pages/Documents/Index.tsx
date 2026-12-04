@@ -36,7 +36,7 @@ export default function Documents() {
     const [currentFolder, setCurrentFolder] = useState<any>(null);
     const [folderFormMode, setFolderFormMode] = useState<'create' | 'edit'>('create');
 
-    const handleSearch = (e: React.FormEvent) => {
+    const handleSearch = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         router.get(
             route('documents.index'),

@@ -136,7 +136,7 @@ export default function DocumentFolders() {
         }
     };
 
-    const handleFormSubmit = (e: React.FormEvent) => {
+    const handleFormSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         setFormErrors({});
         const payload = {

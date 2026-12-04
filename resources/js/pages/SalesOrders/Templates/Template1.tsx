@@ -1,5 +1,6 @@
 import QRCodeComponent from '@components/QRCodeComponent';
-import { useBrand } from '@contexts/BrandContext';
+import kakbimaLogoDark from '@images/logos/kakbima_logo_dark.png';
+import { resolveImageUrl } from '@utils/Helpers/Url';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -15,7 +16,6 @@ interface Template1Props {
 }
 
 export default function Template1({ salesOrder, items, taxesData, settings, color, qr_invoice, qrCodeSvg, styles: externalStyles }: Template1Props) {
-    const { logoDark } = useBrand();
     const { t: translate } = useTranslation();
     const fontColor =
         color === 'ffffff' || color === 'fbdd03' || color === 'c1d82f' || color === '46de98' || color === '40c7d0' || color === 'fac168'
@@ -124,7 +124,11 @@ export default function Template1({ salesOrder, items, taxesData, settings, colo
                         <tbody>
                             <tr>
                                 <td style={styles.headerCell}>
-                                    <img src={settings.salesOrderLogo || logoDark} style={{ maxWidth: '150px', maxHeight: '150px' }} alt="Logo" />
+                                    <img
+                                        src={settings.sales_order_logo ?? settings.logo_dark ?? resolveImageUrl(kakbimaLogoDark)}
+                                        style={{ maxWidth: '150px', maxHeight: '150px' }}
+                                        alt="Logo"
+                                    />
                                 </td>
                                 <td className="text-right" style={{ ...styles.headerCell, textAlign: 'right' }}>
                                     <h3
@@ -290,7 +294,7 @@ export default function Template1({ salesOrder, items, taxesData, settings, colo
                                         borderBottom: `1px solid ${borderColor}`,
                                     }}
                                 >
-                                    {formatValue(salesOrder.totalQuantity)}
+                                    {formatValue(salesOrder.total_quantity)}
                                 </td>
                                 <td
                                     style={{
@@ -298,7 +302,7 @@ export default function Template1({ salesOrder, items, taxesData, settings, colo
                                         borderBottom: `1px solid ${borderColor}`,
                                     }}
                                 >
-                                    {formatCurrency(salesOrder.totalRate)}
+                                    {formatCurrency(salesOrder.total_rate)}
                                 </td>
                                 <td
                                     style={{
@@ -306,7 +310,7 @@ export default function Template1({ salesOrder, items, taxesData, settings, colo
                                         borderBottom: `1px solid ${borderColor}`,
                                     }}
                                 >
-                                    {formatCurrency(salesOrder.totalTaxPrice)}
+                                    {formatCurrency(salesOrder.total_tax_price)}
                                 </td>
                                 <td
                                     style={{

@@ -104,7 +104,7 @@ export default function ProductCreate() {
         setStep((s) => s + 1);
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         const allErrs: Record<string, string> = {};
         [1, 2, 3, 4].forEach((s) => Object.assign(allErrs, validateStep(s)));
@@ -434,7 +434,7 @@ export default function ProductCreate() {
                     <div className="hidden w-72 shrink-0 xl:block">
                         <div className="bg-card border-border sticky top-4 overflow-hidden rounded-xl border">
                             <div className="border-border flex items-center justify-between border-b px-4 py-3">
-                                <span className="text-foreground/75 text-xs font-bold tracking-wide">{translate('Live  preview')}</span>
+                                <span className="text-foreground/75 text-xs font-bold tracking-wide">{translate('Live preview')}</span>
                                 {/* <span className="text-xs px-2 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-500 font-medium">{translate('Draft')}</span> */}
                             </div>
 

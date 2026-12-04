@@ -100,7 +100,7 @@ export default function DocumentTypes() {
         }
     };
 
-    const handleFormSubmit = (e: React.FormEvent) => {
+    const handleFormSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         setFormErrors({});
         if (formMode === 'create') {

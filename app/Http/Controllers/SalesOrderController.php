@@ -516,15 +516,15 @@ class SalesOrderController extends Controller
             }
 
             $settings = settings($salesOrder->created_by);
-            $templateId = $settings['salesOrderTemplate'] ?? 'template1';
-            $color = $settings['salesOrderColor'] ?? 'ffffff';
-            $qrEnabled = ($settings['salesOrderQrEnabled'] ?? 'off') === 'on';
+            $templateId = $settings['sales_order_template'] ?? 'template1';
+            $color = $settings['sales_order_color'] ?? 'ffffff';
+            $qrEnabled = ($settings['sales_order_qr_enabled'] ?? 'off') === 'on';
             $themeColor = $settings['themeColor'] ?? 'blue';
             $customColor = $settings['customColor'] ?? '#10b77f';
 
-            if (!empty($settings['salesOrderLogoId'])) {
-                $media = Media::find($settings['salesOrderLogoId']);
-                $settings['salesOrderLogo'] = $media ? $media->getUrl() : null;
+            if (!empty($settings['sales_order_logo_id'])) {
+                $media = Media::find($settings['sales_order_logo_id']);
+                $settings['sales_order_logo'] = $media ? $media->getUrl() : null;
             }
 
             return Inertia::render('SalesOrders/public', [

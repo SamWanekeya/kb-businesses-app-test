@@ -3,36 +3,74 @@
 namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
-use Exception;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use App\Http\Requests\Settings\UpdateCurrencySettingsRequest;
+use App\Services\Settings\CurrencySettingsService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
+/**
+ * Handles currency display settings updates.
+ *
+ * Responsibilities:
+ * - Receive validated currency settings.
+ * - Delegate transactional persistence to CurrencySettingsService.
+ * - Return the existing redirect and flash-message responses.
+ *
+ * Architectural notes:
+ * - Validation is handled by UpdateCurrencySettingsRequest.
+ * - Settings persistence is handled by CurrencySettingsService.
+ * - Authorization remains governed by the existing settings middleware
+ *   or application policy.
+ *
+ * Error handling:
+ * - Laravel handles validation failures before the action executes.
+ * - Unexpected persistence failures are logged and returned as a
+ *   generic user-safe error message.
+ */
 class CurrencySettingController extends Controller
 {
     /**
-     * Update the currency settings.
+     * Create the controller instance.
      */
-    public function update(Request $request)
-    {
+    public function __construct(
+        private readonly CurrencySettingsService $currencySettingsService,
+    ) {
+    }
+
+    /**
+     * Update currency formatting and display preferences.
+     *
+     * @param UpdateCurrencySettingsRequest $request Validated settings.
+     *
+     * @return RedirectResponse
+     */
+    public function update(
+        UpdateCurrencySettingsRequest $request,
+    ): RedirectResponse {
         try {
-            $validated = $request->validate([
-                'decimal_format' => 'required|string|in:0,1,2,3,4',
-                'default_currency' => 'required|string|exists:currencies,code',
-                'decimal_separator' => ['required', 'string', Rule::in(['.', ','])],
-                'thousands_separator' => 'required|string',
-                'float_number' => 'required|boolean',
-                'currency_symbol_space' => 'required|boolean',
-                'currency_symbol_position' => 'required|string|in:before,after',
+            $this->currencySettingsService->update(
+                $request->validated(),
+            );
+
+            return redirect()
+                ->back()
+                ->with(
+                    'success',
+                    __('Currency settings updated successfully.'),
+                );
+        } catch (Throwable $exception) {
+            Log::error('Failed to update currency settings.', [
+                'exception' => $exception,
+                'user_id' => $request->user()?->getAuthIdentifier(),
             ]);
 
-            // Update settings using helper function
-            foreach ($validated as $key => $value) {
-                updateSetting($key, $value);
-            }
-
-            return redirect()->back()->with('success', __('Currency settings updated successfully.'));
-        } catch (Exception $e) {
-            return redirect()->back()->with('error', __('Failed to update currency settings: :error', ['error' => $e->getMessage()]));
+            return redirect()
+                ->back()
+                ->with(
+                    'error',
+                    __('Something went wrong. Please try again.'),
+                );
         }
     }
 }

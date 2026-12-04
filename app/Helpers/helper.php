@@ -246,51 +246,65 @@ if (!function_exists('getSetting')) {
     }
 }
 
-if (!function_exists('updateSetting')) {
-    /**
-     * Persist a setting value for the resolved user scope.
-     *
-     * Encapsulates multi-tenant ownership rules to ensure settings are always
-     * written against the correct "owner" (super_admin or organization).
-     *
-     * Why this exists:
-     * Prevents inconsistent writes where child users accidentally override
-     * their own settings instead of their parent organization.
-     *
-     * Resolution rules mirror settings():
-     * - child users -> write to created_by
-     * - organization/super_admin -> write to self
-     * - unauthenticated -> fallback to super_admin
-     *
-     * Important:
-     * - Does NOT invalidate any in-memory or Redis cache
-     *   -> callers must handle cache invalidation if consistency is required
-     *
-     */
-    function updateSetting($key, $value, $user_id = null): false|Setting|BaseModel
-    {
-        if (is_null($user_id)) {
-            if (auth()?->user()) {
-                if (!in_array(auth()?->user()?->type, ['super_admin', 'organization'])) {
-                    $user_id = auth()?->user()?->created_by;
-                } else {
-                    $user_id = auth()?->id();
-                }
-            } else {
-                $user = User::where('type', 'super_admin')?->first();
-                $user_id = $user?->id;
-            }
+/**
+ * Resolve the user who owns application settings.
+ *
+ * Ownership rules:
+ * - super_admin and organization users own their own settings.
+ * - Other authenticated users use their creator's user ID.
+ * - Unauthenticated execution falls back to the first super_admin.
+ *
+ * @return int|string|null The settings owner's primary key, if available.
+ */
+function resolveSettingUserId(): int|string|null
+{
+    $user = auth()->user();
+
+    if ($user !== null) {
+        if (in_array($user->type, ['super_admin', 'organization'], true)) {
+            return $user->getAuthIdentifier();
         }
 
-        if (!$user_id) {
-            return false;
-        }
-
-        return Setting::updateOrCreate(
-            ['user_id' => $user_id, 'key' => $key],
-            ['value' => $value]
-        );
+        return $user->created_by ?: null;
     }
+
+    return User::query()
+        ->where('type', 'super_admin')
+        ->value('id');
+}
+
+/**
+ * Create or update a setting for the specified owner.
+ *
+ * When no owner ID is provided, the owner is resolved using the
+ * application's existing settings ownership rules.
+ *
+ * @param string $key The setting key.
+ * @param mixed $value The setting value.
+ * @param int|string|null $user_id Optional settings owner ID.
+ *
+ * @return false|Setting|BaseModel
+ */
+function updateSetting(
+    string $key,
+    mixed $value,
+    int|string|null $user_id = null,
+): false|Setting|BaseModel {
+    $user_id ??= resolveSettingUserId();
+
+    if (!$user_id) {
+        return false;
+    }
+
+    return Setting::query()->updateOrCreate(
+        [
+            'user_id' => $user_id,
+            'key' => $key,
+        ],
+        [
+            'value' => $value,
+        ],
+    );
 }
 
 if (!function_exists('defaultRoleAndSetting')) {
@@ -496,7 +510,7 @@ if (!function_exists('getPaymentMethodConfig')) {
             case 'bank':
                 return [
                     'enabled' => isPaymentMethodEnabled('bank', $userId),
-                    'details' => $settings['bank_details'] ?? null,
+                    'bank_details' => $settings['bank_details'] ?? null,
                 ];
 
                 //            case 'paytabs':
@@ -754,7 +768,7 @@ if (!function_exists('validatePaymentMethodConfig')) {
             //                break;
 
             case 'bank':
-                if (empty($config['details'])) {
+                if (empty($config['bank_details'])) {
                     $errors[] = __('Bank details are required');
                 }
                 break;
@@ -1030,34 +1044,38 @@ if (!function_exists('calculatePlanPricing')) {
     }
 }
 
-if (!function_exists('createPlanOrder')) {
+if (! function_exists('createPlanOrder')) {
     /**
-     * Create a plan order with fully resolved pricing and metadata.
+     * Create a plan order using the authoritative server-side pricing
+     * calculation.
      *
-     * Couples pricing calculation with persistence to ensure that:
-     * - Stored order values always reflect the exact pricing logic used at checkout
-     * - Discount application is captured at time of purchase (immutable)
+     * Pricing is calculated at order creation time so the persisted order
+     * contains an immutable snapshot of the plan price, discount, and final
+     * amount applicable to the purchase.
      *
-     * Why this exists:
-     * Prevents discrepancies between displayed price and stored order data.
-     *
-     * Behavior:
-     * - Resolves plan
-     * - Delegates pricing to calculatePlanPricing()
-     * - Stores all derived fields (original, discount, final)
-     *
-     * Assumptions:
-     * - $data contains required fields (validated upstream)
-     *
-     * Side effects:
-     * - Persists PlanOrder record
-     *
+     * @param array{
+     *     user_id: int,
+     *     plan_id: int,
+     *     billing_cycle?: string,
+     *     payment_method: string,
+     *     discount_code?: ?string,
+     *     payment_id?: ?string,
+     *     status?: string,
+     *     processed_at?: mixed,
+     *     receipt?: ?string
+     * } $data
      */
-    function createPlanOrder($data)
+    function createPlanOrder(array $data): PlanOrder
     {
         $plan = Plan::findOrFail($data['plan_id']);
+
         $billingCycle = $data['billing_cycle'] ?? 'monthly';
-        $pricing = calculatePlanPricing($plan, $data['discount_code'] ?? null, $data['billing_cycle'] ?? 'monthly');
+
+        $pricing = calculatePlanPricing(
+            $plan,
+            $data['discount_code'] ?? null,
+            $billingCycle,
+        );
 
         return PlanOrder::create([
             'user_id' => $data['user_id'],
@@ -1072,7 +1090,7 @@ if (!function_exists('createPlanOrder')) {
             'payment_id' => $data['payment_id'] ?? null,
             'status' => $data['status'] ?? 'pending',
             'ordered_at' => now(),
-            'processed_at' => $data['processed_at'] ?? null,   // Add
+            'processed_at' => $data['processed_at'] ?? null,
             'receipt' => $data['receipt'] ?? null,
         ]);
     }
@@ -1103,10 +1121,7 @@ if (!function_exists('assignPlanToUser')) {
     function assignPlanToUser($user, $plan, $billingCycle): void
     {
         $expiresAt = $billingCycle === 'yearly' ? now()->addYear() : now()->addMonth();
-
-        Log::info('Assigning plan ' . $plan->id . ' to user ' . $user->id . ' with billing cycle ' . $billingCycle);
-
-        $updated = $user->update([
+        $user->update([
             'plan_id' => $plan->id,
             'plan_expiry_date' => $expiresAt,
             'is_plan_active' => 1,
@@ -1114,8 +1129,6 @@ if (!function_exists('assignPlanToUser')) {
             'trial_expiry_date' => null,
             'trial_days' => 0,
         ]);
-
-        Log::info('Plan assignment result: ' . ($updated ? 'success' : 'failed'));
     }
 }
 

@@ -127,7 +127,7 @@ class LeadController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:leads,email,NULL,id,created_by,' . createdBy(),
-            'phone' => 'nullable|string|max:255',
+            'phone' => 'nullable|regex:/^([0-9\s\-\+\(\)]*)$/|min:4|max:20',
             'organization' => 'nullable|string|max:255',
             'account_name' => 'nullable|string|max:255',
             'account_industry_id' => 'required|exists:account_industries,id',
@@ -398,7 +398,7 @@ class LeadController extends Controller
             $validated = $request->validate([
                 'name' => 'required|string|max:255',
                 'email' => 'required|email|max:255|unique:leads,email,' . $leadId . ',id,created_by,' . createdBy(),
-                'phone' => 'nullable|string|max:255',
+                'phone' => 'nullable|regex:/^([0-9\s\-\+\(\)]*)$/|min:4|max:20',
                 'organization' => 'nullable|string|max:255',
                 'account_name' => 'nullable|string|max:255',
                 'account_industry_id' => 'required|exists:account_industries,id',

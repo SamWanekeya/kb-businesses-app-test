@@ -200,9 +200,9 @@ export default function PublicSalesOrder({
         sub_total: subtotal,
         total_tax: totalTax,
         total_amount: grandTotal,
-        totalQuantity: salesOrder.products.reduce((sum: number, p: any) => sum + p.pivot.quantity, 0),
-        totalRate: salesOrder.products.reduce((sum: number, p: any) => sum + p.pivot.quantity * p.pivot.unit_price, 0),
-        totalTaxPrice: totalTax,
+        total_quantity: salesOrder.products.reduce((sum: number, p: any) => sum + p.pivot.quantity, 0),
+        total_rate: salesOrder.products.reduce((sum: number, p: any) => sum + p.pivot.quantity * p.pivot.unit_price, 0),
+        total_tax_price: totalTax,
         totalDiscount: totalDiscount,
         total_discount: totalDiscount,
     };

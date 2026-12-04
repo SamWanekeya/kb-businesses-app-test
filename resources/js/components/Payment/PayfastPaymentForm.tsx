@@ -63,7 +63,7 @@ export function PayfastPaymentForm({
         return newErrors;
     };
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         const formErrors = validateForm();

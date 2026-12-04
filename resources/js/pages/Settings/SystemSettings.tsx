@@ -49,14 +49,6 @@ const DEFAULT_SETTINGS: SystemSettingsState = {
 };
 
 /**
- * Converts a server-side setting into a boolean without relying on
- * JavaScript truthiness, which would incorrectly treat "0" as true.
- */
-function toBoolean(value: SettingValue): boolean {
-    return value === true || value === 1 || value === '1';
-}
-
-/**
  * Resolves an incoming setting to a string, preserving the configured
  * default when the server value is absent or empty.
  */
@@ -175,10 +167,7 @@ export default function SystemSettings({
                 },
                 onError: (errors) => {
                     toast.dismiss(toastId);
-
-                    Object.values(errors).forEach((message) => {
-                        toast.error(translate(message));
-                    });
+                    Object.values(errors).forEach((message) => toast.error(translate(message)));
                 },
             });
         },
@@ -247,7 +236,7 @@ export default function SystemSettings({
             description={translate('Configure the language, date and time formats, timezone, and other platform-wide preferences.')}
             action={
                 <Button type="submit" form="system-settings-form" size="lg">
-                    {translate('Save')}
+                    {translate('Save changes')}
                 </Button>
             }
         >

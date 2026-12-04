@@ -45,7 +45,7 @@ export default function Calls() {
             })
             .filter(Boolean);
     const permissions = auth?.permissions || [];
-    const isGoogleCalendarSynced = settings?.googleCalendarEnabled === '1';
+    const isGoogleCalendarSynced = settings?.is_google_calendar_enabled === '1';
 
     const [searchTerm, setSearchTerm] = useState(pageFilters.search || '');
     const [selectedStatus, setSelectedStatus] = useState(pageFilters.status || 'all');
@@ -59,7 +59,7 @@ export default function Calls() {
     const hasActiveFilters = () => searchTerm !== '' || selectedStatus !== 'all' || selectedAssignee !== 'all';
     const activeFilterCount = () => (searchTerm ? 1 : 0) + (selectedStatus !== 'all' ? 1 : 0) + (selectedAssignee !== 'all' ? 1 : 0);
 
-    const handleSearch = (e: React.FormEvent) => {
+    const handleSearch = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         applyFilters();
     };
