@@ -70,12 +70,12 @@ class NotificationTemplateController extends Controller
         // Template-specific variables based on notification type
         $variables = [];
 
-        if ($template->name === 'Lead Create') {
+        if ($template->name === 'Create lead') {
             $variables = [
                 '{lead_name}' => 'Lead Name',
                 '{organization_name}' => 'Organization Name',
             ];
-        } elseif ($template->name === 'Opportunity create') {
+        } elseif ($template->name === 'Create opportunity') {
             $variables = [
                 '{opportunity_name}' => 'Opportunity Name',
                 '{amount}' => 'Opportunity Amount',
@@ -84,13 +84,13 @@ class NotificationTemplateController extends Controller
                 '{organization_name}' => 'Organization Name',
 
             ];
-        } elseif ($template->name === 'Account create') {
+        } elseif ($template->name === 'Create account') {
             $variables = [
                 '{account_name}' => 'Account Name',
                 '{organization_name}' => 'Organization Name',
 
             ];
-        } elseif ($template->name === 'Quote Create') {
+        } elseif ($template->name === 'Create quote') {
             $variables = [
                 '{quote_number}' => 'Quote Number',
                 '{account_name}' => 'Account Name',
@@ -98,12 +98,12 @@ class NotificationTemplateController extends Controller
                 '{valid_until}' => 'Valid Until Date',
                 '{organization_name}' => 'Organization Name',
             ];
-        } elseif ($template->name === 'Case Create') {
+        } elseif ($template->name === 'Create case') {
             $variables = [
                 '{case_subject}' => 'Case Subject',
                 '{organization_name}' => 'Organization Name',
             ];
-        } elseif ($template->name === 'Meeting Create') {
+        } elseif ($template->name === 'Create meeting') {
             $variables = [
                 '{meeting_subject}' => 'Meeting Subject',
                 '{meeting_date}' => 'Meeting Date',

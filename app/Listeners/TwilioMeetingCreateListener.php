@@ -25,14 +25,14 @@ class TwilioMeetingCreateListener
      */
     public function handle(MeetingInvitation $event): void
     {
-        // Meeting Create
-        // Meeting Create
+        // Create meeting
+        // Create meeting
 
         $meeting = $event->meeting;
         $creator = $meeting->creator;
         $assignedUser = $meeting->assignedUser;
 
-        if (isNotificationTemplateEnabled('Meeting Create', 'twilio', createdBy()) && !empty($meeting->attendees)) {
+        if (isNotificationTemplateEnabled('Create meeting', 'twilio', createdBy()) && !empty($meeting->attendees)) {
             $variables = [
                 '{meeting_subject}' => $meeting->title ?? '-',
                 '{meeting_date}' => date('Y-m-d', strtotime($meeting->start_date)) ?? '-',
@@ -69,7 +69,7 @@ class TwilioMeetingCreateListener
                         if ($attendeeRecord && $attendeeRecord->email) {
                             if (filled($sid) && filled($token) && filled($from)) {
                                 $this->twilioService->sendTemplateMessageWithLanguage(
-                                    templateName: 'Meeting Create',
+                                    templateName: 'Create meeting',
                                     variables: $variables,
                                     toPhone: $attendeeRecord->phone,
                                     language: $userLanguage

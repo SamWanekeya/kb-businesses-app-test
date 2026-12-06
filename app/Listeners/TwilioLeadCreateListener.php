@@ -24,7 +24,7 @@ class TwilioLeadCreateListener
     public function handle(LeadAssigned $event): void
     {
         $lead = $event->lead;
-        if (isNotificationTemplateEnabled('Lead Create', 'twilio', createdBy()) && $lead->phone) {
+        if (isNotificationTemplateEnabled('Create lead', 'twilio', createdBy()) && $lead->phone) {
 
             $variables = [
                 '{lead_name}' => $lead->name ?? '-',
@@ -44,7 +44,7 @@ class TwilioLeadCreateListener
                     $createdByUser = User::find(createdBy());
                     $userLanguage = $createdByUser->lang ?? 'en';
                     $this->twilioService->sendTemplateMessageWithLanguage(
-                        templateName: 'Lead Create',
+                        templateName: 'Create lead',
                         variables: $variables,
                         toPhone: $lead->phone,
                         language: $userLanguage

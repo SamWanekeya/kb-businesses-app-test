@@ -18,7 +18,7 @@ class SlackLeadCreateListener
     public function handle(LeadAssigned $event): void
     {
         $lead = $event->lead;
-        if (isNotificationTemplateEnabled('Lead Create', 'slack', createdBy())) {
+        if (isNotificationTemplateEnabled('Create lead', 'slack', createdBy())) {
 
             $variables = [
                 '{lead_name}' => $lead->name ?? '-',
@@ -34,7 +34,7 @@ class SlackLeadCreateListener
                     $createdByUser = User::find(createdBy());
                     $userLanguage = $createdByUser->lang ?? 'en';
                     $this->slackService->sendTemplateMessageWithLanguage(
-                        templateName: 'Lead Create',
+                        templateName: 'Create lead',
                         variables: $variables,
                         language: $userLanguage
                     );

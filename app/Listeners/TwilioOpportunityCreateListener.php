@@ -26,7 +26,7 @@ class TwilioOpportunityCreateListener
         $opportunity = $event->opportunity;
         $account = $opportunity->account;
         $contact = $opportunity->contact;
-        if (isNotificationTemplateEnabled('Opportunity create', 'twilio', createdBy()) && !empty($contact->phone)) {
+        if (isNotificationTemplateEnabled('Create opportunity', 'twilio', createdBy()) && !empty($contact->phone)) {
             $variables = [
                 '{opportunity_name}' => $opportunity->name ?? '-',
                 '{amount}' => $opportunity->amount ?? '-',
@@ -48,7 +48,7 @@ class TwilioOpportunityCreateListener
                     $createdByUser = User::find(createdBy());
                     $userLanguage = $createdByUser->lang ?? 'en';
                     $this->twilioService->sendTemplateMessageWithLanguage(
-                        templateName: 'Opportunity create',
+                        templateName: 'Create opportunity',
                         variables: $variables,
                         toPhone: $contact->phone,
                         language: $userLanguage
@@ -58,7 +58,7 @@ class TwilioOpportunityCreateListener
                 }
             } catch (Exception $e) {
                 // Store error in session for frontend notification
-                session()->flash('twilio_error', 'Failed to send Opportunity create notification: ' . $e->getMessage());
+                session()->flash('twilio_error', 'Failed to send opportunity creation notification: ' . $e->getMessage());
             }
         }
     }

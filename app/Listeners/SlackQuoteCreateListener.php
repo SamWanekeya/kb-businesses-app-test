@@ -19,7 +19,7 @@ class SlackQuoteCreateListener
     {
         $quote = $event->quote;
         $account = $quote->account;
-        if (isNotificationTemplateEnabled('Quote Create', 'slack', createdBy())) {
+        if (isNotificationTemplateEnabled('Create quote', 'slack', createdBy())) {
             $variables = [
                 '{quote_number}' => $quote->quote_number ?? '-',
                 '{account_name}' => $account->name ?? '-',
@@ -37,7 +37,7 @@ class SlackQuoteCreateListener
                     $createdByUser = User::find(createdBy());
                     $userLanguage = $createdByUser->lang ?? 'en';
                     $this->slackService->sendTemplateMessageWithLanguage(
-                        templateName: 'Quote Create',
+                        templateName: 'Create quote',
                         variables: $variables,
                         language: $userLanguage
                     );

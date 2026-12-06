@@ -294,7 +294,7 @@ export default function WebhookSettings({ webhooks = [] }: WebhookSettingsProps)
                                     <SelectItem value="Lead Assigned">{translate('Lead create')}</SelectItem>
                                     <SelectItem value="Case Created">{translate('Case create')}</SelectItem>
                                     <SelectItem value="Meeting Invitation">{translate('Meeting invitation')}</SelectItem>
-                                    <SelectItem value="Opportunity Created">{translate('Opportunity create')}</SelectItem>
+                                    <SelectItem value="Opportunity Created">{translate('Create opportunity')}</SelectItem>
                                     <SelectItem value="Quote Created">{translate('Quote create')}</SelectItem>
                                     <SelectItem value="Task Assigned">{translate('Task create')}</SelectItem>
                                 </SelectContent>

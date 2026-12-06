@@ -18,7 +18,7 @@ class SlackCaseCreateListener
     public function handle(CaseCreated $event): void
     {
         $case = $event->case;
-        if (isNotificationTemplateEnabled('Case Create', 'slack', createdBy())) {
+        if (isNotificationTemplateEnabled('Create case', 'slack', createdBy())) {
             $variables = [
                 '{case_subject}' => $case->subject ?? '-',
                 '{organization_name}' => 'Organization Name',
@@ -33,7 +33,7 @@ class SlackCaseCreateListener
                     $createdByUser = User::find(createdBy());
                     $userLanguage = $createdByUser->lang ?? 'en';
                     $this->slackService->sendTemplateMessageWithLanguage(
-                        templateName: 'Case Create',
+                        templateName: 'Create case',
                         variables: $variables,
                         language: $userLanguage
                     );

@@ -26,7 +26,7 @@ class TwilioCaseCreateListener
         $case = $event->case;
         $assignedUser = $case->assignedUser;
         $contact = $case->contact;
-        if (isNotificationTemplateEnabled('Case Create', 'twilio', createdBy()) && !empty($contact->phone)) {
+        if (isNotificationTemplateEnabled('Create case', 'twilio', createdBy()) && !empty($contact->phone)) {
             $variables = [
                 '{case_subject}' => $case->subject ?? '-',
                 '{organization_name}' => 'Organization Name',
@@ -45,7 +45,7 @@ class TwilioCaseCreateListener
                     $createdByUser = User::find(createdBy());
                     $userLanguage = $createdByUser->lang ?? 'en';
                     $this->twilioService->sendTemplateMessageWithLanguage(
-                        templateName: 'Case Create',
+                        templateName: 'Create case',
                         variables: $variables,
                         toPhone: $contact->phone,
                         language: $userLanguage

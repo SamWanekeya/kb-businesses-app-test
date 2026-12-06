@@ -18,7 +18,7 @@ class SlackMeetingCreateListener
     public function handle(MeetingInvitation $event): void
     {
         $meeting = $event->meeting;
-        if (isNotificationTemplateEnabled('Meeting Create', 'slack', createdBy())) {
+        if (isNotificationTemplateEnabled('Create meeting', 'slack', createdBy())) {
             $variables = [
                 '{meeting_subject}' => $meeting->title ?? '-',
                 '{meeting_date}' => date('Y-m-d', strtotime($meeting->start_date)) ?? '-',
@@ -36,7 +36,7 @@ class SlackMeetingCreateListener
                     $createdByUser = User::find(createdBy());
                     $userLanguage = $createdByUser->lang ?? 'en';
                     $this->slackService->sendTemplateMessageWithLanguage(
-                        templateName: 'Meeting Create',
+                        templateName: 'Create meeting',
                         variables: $variables,
                         language: $userLanguage
                     );

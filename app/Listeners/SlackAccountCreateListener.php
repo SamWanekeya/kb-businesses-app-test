@@ -18,7 +18,7 @@ class SlackAccountCreateListener
     public function handle(AccountCreate $event): void
     {
         $account = $event->account;
-        if (isNotificationTemplateEnabled('Account create', 'slack', createdBy())) {
+        if (isNotificationTemplateEnabled('Create account', 'slack', createdBy())) {
             $variables = [
                 '{account_name}' => $account->name,
                 '{organization_name}' => getOrganizationName(),
@@ -33,7 +33,7 @@ class SlackAccountCreateListener
                     $createdByUser = User::find(createdBy());
                     $userLanguage = $createdByUser->lang ?? 'en';
                     $this->slackService->sendTemplateMessageWithLanguage(
-                        templateName: 'Account create',
+                        templateName: 'Create account',
                         variables: $variables,
                         language: $userLanguage
                     );

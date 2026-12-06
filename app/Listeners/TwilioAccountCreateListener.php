@@ -24,7 +24,7 @@ class TwilioAccountCreateListener
     public function handle(AccountCreate $event): void
     {
         $account = $event->account;
-        if (isNotificationTemplateEnabled('Account create', 'twilio', createdBy()) && $account->phone) {
+        if (isNotificationTemplateEnabled('Create account', 'twilio', createdBy()) && $account->phone) {
 
             $variables = [
                 '{account_name}' => $account->name,
@@ -44,7 +44,7 @@ class TwilioAccountCreateListener
                     $createdByUser = User::find(createdBy());
                     $userLanguage = $createdByUser->lang ?? 'en';
                     $this->twilioService->sendTemplateMessageWithLanguage(
-                        templateName: 'Account create',
+                        templateName: 'Create account',
                         variables: $variables,
                         toPhone: $account->phone,
                         language: $userLanguage

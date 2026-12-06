@@ -20,7 +20,7 @@ class SlackOpportunityCreateListener
         $opportunity = $event->opportunity;
         $account = $opportunity->account;
 
-        if (isNotificationTemplateEnabled('Opportunity create', 'slack', createdBy())) {
+        if (isNotificationTemplateEnabled('Create opportunity', 'slack', createdBy())) {
             $variables = [
                 '{opportunity_name}' => $opportunity->name ?? '-',
                 '{amount}' => $opportunity->amount ?? '-',
@@ -38,7 +38,7 @@ class SlackOpportunityCreateListener
                     $createdByUser = User::find(createdBy());
                     $userLanguage = $createdByUser->lang ?? 'en';
                     $this->slackService->sendTemplateMessageWithLanguage(
-                        templateName: 'Opportunity create',
+                        templateName: 'Create opportunity',
                         variables: $variables,
                         language: $userLanguage
                     );

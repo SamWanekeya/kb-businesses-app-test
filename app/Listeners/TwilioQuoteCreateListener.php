@@ -26,7 +26,7 @@ class TwilioQuoteCreateListener
         $quote = $event->quote;
         $billingContact = $quote->billingContact;
         $account = $quote->account;
-        if (isNotificationTemplateEnabled('Quote Create', 'twilio', createdBy()) && !empty($billingContact->phone)) {
+        if (isNotificationTemplateEnabled('Create quote', 'twilio', createdBy()) && !empty($billingContact->phone)) {
 
             $variables = [
                 '{quote_number}' => $quote->quote_number ?? '-',
@@ -49,7 +49,7 @@ class TwilioQuoteCreateListener
                     $createdByUser = User::find(createdBy());
                     $userLanguage = $createdByUser->lang ?? 'en';
                     $this->twilioService->sendTemplateMessageWithLanguage(
-                        templateName: 'Quote Create',
+                        templateName: 'Create quote',
                         variables: $variables,
                         toPhone: $billingContact->phone,
                         language: $userLanguage
