@@ -35,9 +35,10 @@ return [
     |
     */
 
+    // Used this to avoid the default 'remember_web_*' cookie name
     'guards' => [
         'web' => [
-            'driver' => 'session',
+            'driver' => 'custom_session',
             'provider' => 'users',
         ],
     ],
