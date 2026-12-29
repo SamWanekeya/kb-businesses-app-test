@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Auth;
  * SessionGuard and register a custom guard driver.
  *
  * This provider is responsible for:
- * - Registering the custom guard driver (`custom_session`)
+ * - Registering the custom guard driver (`kakbima_session`)
  * - Wiring it into Laravel's authentication system
  *
  * -----------------------------------------------------------------------------
@@ -27,13 +27,13 @@ use Illuminate\Support\Facades\Auth;
  * -----------------------------------------------------------------------------
  * Laravel resolves guards via the AuthManager. By calling:
  *
- *     Auth::extend('custom_session', ...)
+ *     Auth::extend('kakbima_session', ...)
  *
  * we register a custom driver that can be referenced in `config/auth.php`:
  *
  *     'guards' => [
  *         'web' => [
- *             'driver' => 'custom_session',
+ *             'driver' => 'kakbima_session',
  *             'provider' => 'users',
  *         ],
  *     ],
@@ -58,7 +58,7 @@ use Illuminate\Support\Facades\Auth;
  * - Config caching can prevent this driver from being recognized; ensure
  *   caches are cleared after changes (`php artisan optimize:clear`).
  * - Any misconfiguration here will result in:
- *       "Auth driver [custom_session] is not defined."
+ *       "Auth driver [kakbima_session] is not defined."
  *
  * -----------------------------------------------------------------------------
  * MAINTENANCE
@@ -80,7 +80,7 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Auth::extend('custom_session', function ($app, $name, array $config) {
+        Auth::extend('kakbima_session', function ($app, $name, array $config) {
             // Resolve the configured user provider (e.g. Eloquent, database)
             // This ensures compatibility with auth.php configuration.
             $provider = Auth::createUserProvider($config['provider']);
