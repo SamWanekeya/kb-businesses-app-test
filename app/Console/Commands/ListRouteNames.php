@@ -66,7 +66,7 @@ class ListRouteNames extends Command
             }
 
             // Hifadhi matokeo yaliyosafishwa kwenye array kuu
-            $finalArray[$authGroup] = $tightenedNames->unique()->values()->toArray();
+            $finalArray[$authGroup] = $tightenedNames->unique()?->values()->toArray();
         }
 
         // Chapisha array kwenye terminal kwa muundo wa PHP unaosomeka vyema
